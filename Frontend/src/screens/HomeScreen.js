@@ -1,16 +1,13 @@
 import React, { useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity,
-  StyleSheet, Modal, ActivityIndicator,
+  StyleSheet, Modal,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import * as DocumentPicker from 'expo-document-picker';
 import { C } from '../constants/colors';
 import { SS } from '../constants/colors';
-import { FLOORS, FLOOR_ROOMS, FLOOR_LABELS, FALLBACK_LECTURE_SLOTS, can } from '../constants/config';
-import { getTimetableServerUrl } from '../constants/network';
+import { FLOORS, FLOOR_ROOMS, FLOOR_LABELS, FALLBACK_LECTURE_SLOTS } from '../constants/config';
 import { toMin, getFullRoomStatus } from '../utils/helpers';
-import { fsSet } from '../firebase/firestore';
 import ArcMap from '../components/map/ArcMap';
 import { COMSATSLogo } from '../components/ui';
 
@@ -18,7 +15,7 @@ import { COMSATSLogo } from '../components/ui';
 export default function HomeScreen({
   user, dark, now, timetable, lectureSlots,
   arrangedClasses, cancelledSlots,
-  ttMeta, onTTUploaded, isGuest,
+  ttMeta, isGuest,
 }) {
   const [floor, setFloor] = useState(1);
   const [selRoom, setSelRoom] = useState(null);
@@ -151,10 +148,6 @@ export default function HomeScreen({
           </TouchableOpacity>
         )}
 
-        {/* Admin: TT Upload */}
-        {can.uploadTimetable(user) && (
-          <AdminTTUpload dark={dark} user={user} ttMeta={ttMeta} onUploaded={onTTUploaded} />
-        )}
       </ScrollView>
 
       {/* Room popup */}
@@ -317,117 +310,6 @@ function TimetableModal({ dark, lectureSlots, ttMeta, arrangedClasses, onClose }
   );
 }
 
-// ─── Admin TT Upload ──────────────────────────────────────────────────────
-function AdminTTUpload({ dark, user, ttMeta, onUploaded }) {
-  const [uploading, setUploading] = useState(false);
-  const [status, setStatus] = useState(null);
-  const [msg, setMsg] = useState('');
-  const [progress, setProgress] = useState('');
-
-  const tp = dark ? '#EDE9FF' : '#1A0F4A';
-  const ts = dark ? '#9B7EF8' : '#6C47D4';
-  const bdr = dark ? '#2A1C6B' : '#E2E0F5';
-  const ib = dark ? '#0A0A1E' : '#F8F7FF';
-  const cardBg = dark ? '#12123A' : '#FFFFFF';
-
-  async function handleUpload() {
-    const result = await DocumentPicker.getDocumentAsync({ type: 'application/pdf' });
-    if (result.canceled) return;
-    const file = result.assets?.[0];
-    if (!file) return;
-
-    setUploading(true); setStatus(null); setProgress('📤 Sending PDF...');
-    try {
-      // Convert file URI to blob for proper multipart handling
-      const fileBlob = await fetch(file.uri).then(res => res.blob());
-
-      const formData = new FormData();
-      formData.append('pdf', fileBlob, file.name);
-      formData.append('version', `v${new Date().toLocaleDateString('en-GB')}`);
-      formData.append('effectiveDate', new Date().toISOString().split('T')[0]);
-      formData.append('uploadedBy', user.email || 'admin');
-
-      setProgress('🔍 Running OCR... (may take a few minutes)');
-
-      const response = await fetch(`${getTimetableServerUrl()}/upload-timetable`, {
-        method: 'POST',
-        body: formData,
-        // Don't set Content-Type header - fetch will set it with proper boundary
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Server error');
-
-      setStatus('success');
-      setMsg(`✓ ${data.message}\nRooms: ${data.roomCount} · Subjects: ${data.subjectCount}`);
-      onUploaded?.({});
-    } catch (e) {
-      setStatus('error');
-      if (e.message.includes('Network') || e.message.includes('fetch')) {
-        setMsg(`Cannot connect to server at ${getTimetableServerUrl()}.\nOn your PC, open server/ folder and run:\nnpm install\nnode index.js`);
-      } else {
-        setMsg('Error: ' + e.message);
-      }
-    } finally {
-      setUploading(false); setProgress('');
-    }
-  }
-
-  return (
-    <View style={[styles.uploadCard, { backgroundColor: cardBg, borderColor: bdr }]}>
-      <View style={[styles.uploadHeader, { backgroundColor: C.purpleDark }]}>
-        <Text style={{ color: '#fff', fontSize: 11, fontWeight: '800' }}>📄 Timetable Management</Text>
-        <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: 9 }}>Staff / Admin only</Text>
-      </View>
-      <View style={{ padding: 12 }}>
-        {ttMeta && (
-          <View style={[styles.ttInfoBox, { backgroundColor: ib, borderColor: bdr }]}>
-            <Text style={[styles.ttInfoLabel, { color: ts }]}>CURRENT TIMETABLE</Text>
-            {ttMeta.version && ttMeta.version !== 'pending'
-              ? <>
-                <Text style={{ fontSize: 12, fontWeight: '600', color: tp }}>{ttMeta.version}{ttMeta.effectiveDate ? ` · w.e.f ${ttMeta.effectiveDate}` : ''}</Text>
-                <Text style={{ fontSize: 10, color: ts }}>Uploaded by {ttMeta.uploadedBy}</Text>
-              </>
-              : <Text style={{ fontSize: 11, color: ts, fontStyle: 'italic' }}>No timetable loaded yet</Text>
-            }
-          </View>
-        )}
-
-        <TouchableOpacity onPress={handleUpload} disabled={uploading}
-          style={[styles.uploadBtn, { borderColor: bdr, backgroundColor: ib }]}>
-          {uploading
-            ? <>
-              <ActivityIndicator color={C.purple} size="small" />
-              <Text style={{ fontSize: 11, color: ts, marginTop: 8, textAlign: 'center' }}>{progress}</Text>
-            </>
-            : <>
-              <Text style={{ fontSize: 22, marginBottom: 4 }}>⬆️</Text>
-              <Text style={{ fontSize: 13, fontWeight: '700', color: tp }}>Upload Timetable PDF</Text>
-              <Text style={{ fontSize: 10, color: ts }}>Tap to browse · PDF only</Text>
-            </>
-          }
-        </TouchableOpacity>
-
-        {status && (
-          <View style={[styles.statusBox, {
-            backgroundColor: status === 'success' ? '#DCFCE7' : '#FEE2E2',
-            borderColor: status === 'success' ? '#16A34A' : '#FCA5A5',
-          }]}>
-            <Text style={{ fontSize: 11, fontWeight: '600', color: status === 'success' ? '#166534' : '#B91C1C', lineHeight: 18 }}>
-              {msg}
-            </Text>
-          </View>
-        )}
-
-        <View style={[styles.statusBox, { backgroundColor: '#EDE9FF', borderColor: '#9B7EF844', marginTop: 8 }]}>
-          <Text style={{ fontSize: 10, color: '#6C47D4', fontWeight: '600' }}>
-            Server URL is detected automatically from the current Expo host.
-          </Text>
-        </View>
-      </View>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   homeHeader: { margin: 14, marginBottom: 10, borderRadius: 18, padding: 16 },
@@ -478,10 +360,4 @@ const styles = StyleSheet.create({
   ttRow: { flexDirection: 'row', gap: 10, marginBottom: 7, backgroundColor: '#fff', borderRadius: 10, borderWidth: 1, borderLeftWidth: 3, padding: 8 },
   ttLecBadge: { width: 36, borderRadius: 8, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', padding: 4 },
 
-  uploadCard: { marginHorizontal: 14, marginTop: 4, borderRadius: 16, borderWidth: 1, overflow: 'hidden' },
-  uploadHeader: { padding: 12 },
-  ttInfoBox: { borderRadius: 10, padding: 10, marginBottom: 10, borderWidth: 1 },
-  ttInfoLabel: { fontSize: 10, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase', marginBottom: 4 },
-  uploadBtn: { borderWidth: 1.5, borderStyle: 'dashed', borderRadius: 12, padding: 18, alignItems: 'center', marginBottom: 8 },
-  statusBox: { borderWidth: 1, borderRadius: 10, padding: 10, marginTop: 8 },
 });

@@ -64,3 +64,11 @@ web-build/
 *.zip
 # Launcher markers
 backend/.deps_installed
+backend/.venv/
+Frontend/server/uploads/
+
+# =========================
+# Editor / IDE
+# =========================
+.vscode/
+.idea/

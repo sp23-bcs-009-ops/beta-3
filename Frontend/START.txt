@@ -1,3 +1,12 @@
-cd c:\Users\muda7\CampusAI\frontend
+cd Frontend
 
-npm run web
+npm install --legacy-peer-deps
+npx expo start --web --port 8081        # http://localhost:8081
+
+# The dev server proxies /api/ai -> :8000 and /api/tt -> :3000,
+# so the web app never needs a hard-coded backend URL (see devProxy.js).
+
+# Timetable upload server (needed for My Page -> Tools -> Timetable Upload):
+cd server && npm install && node index.js
+
+# Or start everything from the repo root: START_CAMPUS_AI.bat / ./START_CAMPUS_AI.sh

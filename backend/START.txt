@@ -1,15 +1,19 @@
 cd backend
 
-# first time:
-pip install -r requirements.txt
+# first time (recommended - the launcher does this for you):
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt      # Windows
+./.venv/bin/python -m pip install -r requirements.txt         # macOS/Linux
 
 # run:
-python -m uvicorn API:app --reload
+python -m uvicorn API:app --reload --port 8000
 
-# or with Docker (from repo root):
-docker compose up --build
+# or from the repo root, everything at once:
+START_CAMPUS_AI.bat        (Windows)
+./START_CAMPUS_AI.sh       (macOS/Linux)
 
-# demo day (OpenAI instead of local Ollama) — set 2 env vars:
-#   LLM_PROVIDER=openai
-#   OPENAI_API_KEY=sk-...
+# LLM: copy .env.example to .env and set ONE of
+#   LLM_PROVIDER=groq    GROQ_API_KEY=gsk_...     (fast, free tier)
+#   LLM_PROVIDER=openai  OPENAI_API_KEY=sk-...
+#   LLM_PROVIDER=ollama                            (fully local)
 # see backend/README.md for details

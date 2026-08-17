@@ -16,7 +16,8 @@ CampusAI/
 └── src/
     ├── constants/
     │   ├── colors.js               # Brand colours + room status palette
-    │   └── config.js               # All app-wide config, permissions, floor map data
+    │   ├── config.js               # All app-wide config, permissions, floor map data
+    │   └── network.js              # Backend URLs (same-origin /api proxy on web)
     │
     ├── firebase/
     │   ├── config.js               # Firebase SDK keys (fill in YOUR_* values)
@@ -30,6 +31,9 @@ CampusAI/
     │   └── useNotifs.js            # Class notifications: load, post, edit, delete
     │
     ├── components/
+    │   ├── tools/
+    │   │   ├── ToolsSection.js     # "Tools" card rendered inside My Page
+    │   │   └── TimetableUpload.js  # Timetable PDF upload (staff/teachers)
     │   ├── ui/
     │   │   └── index.js            # COMSATSLogo, PrimaryButton, InputField, ErrBanner, Chip, etc.
     │   ├── map/
@@ -166,3 +170,34 @@ npx expo start --ios
 - PDF upload: frontend uploads to Storage, saves metadata to `timetables/active`
 - Cloud Function processes PDF → writes structured JSON back to same doc
 - No auth token implementation yet — add Firebase Auth Bearer token to fetch headers in `firestore.js` when ready
+
+
+---
+
+## 🌐 Networking (same-origin proxy)
+
+The web app never hard-codes `http://localhost:8000`. It calls its own origin
+and the Expo dev server proxies the request (`devProxy.js` + `metro.config.js`):
+
+| App calls | Proxied to | Override with |
+|---|---|---|
+| `/api/ai/...` | `http://127.0.0.1:8000` | `AI_BACKEND_URL` |
+| `/api/tt/...` | `http://127.0.0.1:3000` | `TIMETABLE_SERVER_URL` |
+
+Native builds (Expo Go / device) use the Metro LAN host with the real ports, so
+a phone on the same Wi-Fi works with no configuration. Client-side overrides:
+`EXPO_PUBLIC_AI_SERVER_URL`, `EXPO_PUBLIC_TIMETABLE_SERVER_URL`, or
+`EXPO_PUBLIC_DISABLE_PROXY=1` to go back to direct `host:port` URLs.
+
+## 🧰 Tools live in My Page
+
+Admin/utility features are grouped in **My Page → Tools** instead of the Home
+screen:
+
+* **Timetable Upload** — staff & teachers only (`can.uploadTimetable`). Sends
+  the PDF to the upload server, which parses it with the pdfplumber bridge and
+  writes one Firestore document per semester. Works on web *and* native (native
+  uses a `{uri, name, type}` FormData part, not a Blob) and forwards the
+  Firebase ID token so Firestore rules accept the write.
+* **Service Status** — pings the AI backend and upload server and shows the
+  live LLM provider/model, latency, and the exact URL used.

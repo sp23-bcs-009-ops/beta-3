@@ -33,11 +33,18 @@ def _env(name: str, default: str = "") -> str:
 
 class Settings:
     # ── LLM provider ─────────────────────────────────────────────
-    # Swap the LLM for demo day by changing these two values (or env vars):
+    # Swap the LLM for demo day by changing two values (or env vars):
+    #   LLM_PROVIDER=groq    GROQ_API_KEY=gsk_...     (fast + free tier)
     #   LLM_PROVIDER=openai  OPENAI_API_KEY=sk-...
-    llm_provider: str = _env("LLM_PROVIDER", "ollama").lower()   # "ollama" | "openai"
-    openai_model: str = _env("OPENAI_MODEL", "gpt-4o-mini")
+    #   LLM_PROVIDER=ollama                           (fully local)
+    llm_provider: str = _env("LLM_PROVIDER", "ollama").lower()   # "groq" | "openai" | "ollama"
 
+    # Groq (OpenAI-compatible, very fast inference)
+    groq_api_key: str = _env("GROQ_API_KEY")
+    groq_model: str = _env("GROQ_MODEL", "llama-3.3-70b-versatile")
+    groq_fallback_model: str = _env("GROQ_FALLBACK_MODEL", "llama-3.1-8b-instant")
+
+    openai_model: str = _env("OPENAI_MODEL", "gpt-4o-mini")
     openai_api_key: str = _env("OPENAI_API_KEY")
     ollama_model: str = _env("OLLAMA_MODEL", "llama3.2:1b")
     ollama_fallback_model: str = _env("OLLAMA_FALLBACK_MODEL", "llama3.1")
@@ -70,6 +77,12 @@ class Settings:
 
 settings = Settings()
 
-# Auto-select OpenAI when a key is present but provider was left on default.
-if settings.openai_api_key and _env("LLM_PROVIDER", "") == "":
-    settings.llm_provider = "openai"
+# Auto-select a cloud provider when a key is present but LLM_PROVIDER was left
+# at its default. Groq wins over OpenAI because it is the free/fast default
+# used for demos; an explicit LLM_PROVIDER always takes priority.
+if _env("LLM_PROVIDER", "") == "":
+    if settings.groq_api_key:
+        settings.llm_provider = "groq"
+    elif settings.openai_api_key:
+        settings.llm_provider = "openai"
+

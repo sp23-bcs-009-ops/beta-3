@@ -1,8 +1,10 @@
 # Campus AI — full stack for demo day
 #
 #   docker compose up --build             → backend on :8000 (local Ollama LLM)
+#   LLM_PROVIDER=groq GROQ_API_KEY=gsk-... docker compose up --build
+#                                         → backend using Groq (demo mode)
 #   LLM_PROVIDER=openai OPENAI_API_KEY=sk-... docker compose up --build
-#                                         → backend using OpenAI (demo mode)
+#                                         → backend using OpenAI
 #
 # Optional profiles:
 #   docker compose --profile ollama up    → also run Ollama in a container
@@ -17,6 +19,9 @@ services:
     environment:
       # ── LLM: swap provider for demo day via env ──
       LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-llama-3.3-70b-versatile}
+      GROQ_FALLBACK_MODEL: ${GROQ_FALLBACK_MODEL:-llama-3.1-8b-instant}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
       OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:1b}

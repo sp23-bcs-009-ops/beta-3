@@ -167,7 +167,7 @@ export default function App() {
               user={user} dark={dark} now={now}
               timetable={timetable} lectureSlots={lectureSlots}
               arrangedClasses={arrangedClasses} cancelledSlots={cancelledSlots}
-              ttMeta={ttMetaWithRows} onTTUploaded={() => reloadTT()}
+              ttMeta={ttMetaWithRows}
               isGuest={isGuest}
             />
             {isGuest && <GuestSignInBanner />}
@@ -221,6 +221,8 @@ export default function App() {
             subjectsList={semSubjectNames}
             onUpdate={handleUpdate}
             onLogout={handleLogout}
+            ttMeta={ttMetaWithRows}
+            onTTUploaded={() => reloadTT()}
           />
         );
       case 'internal':

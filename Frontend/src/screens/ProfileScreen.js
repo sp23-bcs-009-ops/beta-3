@@ -9,8 +9,12 @@ import { C } from '../constants/colors';
 import { SEM_LABELS } from '../constants/config';
 import { calcAge } from '../utils/helpers';
 import { InfoRow } from '../components/ui';
+import ToolsSection from '../components/tools/ToolsSection';
 
-export default function ProfileScreen({ user, onUpdate, onLogout, dark, subjectsList = [] }) {
+export default function ProfileScreen({
+  user, onUpdate, onLogout, dark, subjectsList = [],
+  ttMeta = null, onTTUploaded,
+}) {
   const toSubjectName = (s) => (typeof s === 'string' ? s : s?.subject || '');
   const normalizeSubjects = (arr) => (arr || []).map(toSubjectName).filter(Boolean);
   const subjectOptions = Array.from(new Set(normalizeSubjects(subjectsList)));
@@ -266,6 +270,14 @@ export default function ProfileScreen({ user, onUpdate, onLogout, dark, subjects
             </View>
           </View>
         )}
+
+        {/* Tools — timetable upload + diagnostics, moved here from Home */}
+        <ToolsSection
+          dark={dark}
+          user={user}
+          ttMeta={ttMeta}
+          onTTUploaded={onTTUploaded}
+        />
 
         {/* Quick links */}
         <View style={[styles.card, { backgroundColor: cardBg, borderColor: bdr }]}>

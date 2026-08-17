@@ -201,6 +201,76 @@ def parse_page_table(table, semester, page_num):
 
     return entries
 
+# ─── REUSABLE EXTRACTOR ───────────────────────────────────────────────────────
+
+def extract_entries(pdf_path, verbose=True, log=print):
+    """
+    Extract every timetable entry from a PDF with pdfplumber.
+
+    This is the single source of truth used by BOTH the CLI below and
+    pdf_bridge.py (the JSON bridge the Node upload server calls), so a PDF
+    uploaded from the app is parsed exactly like one parsed on the command line.
+
+    Returns (entries, stats) where entries is a list of dicts:
+        {semester, day, time_slot, subject, teacher, room, is_repeater,
+         is_lab, lab_group}
+    """
+    def say(msg):
+        if verbose:
+            log(msg)
+
+    if not os.path.exists(pdf_path):
+        raise FileNotFoundError(f"PDF not found at {pdf_path}")
+
+    stats = {"page_count": 0, "pages_with_semester": 0, "errors": []}
+    all_entries = []
+
+    with pdfplumber.open(pdf_path) as pdf:
+        stats["page_count"] = len(pdf.pages)
+
+        # Pass 1 — which semester does each page belong to?
+        page_semesters = {}
+        for i, page in enumerate(pdf.pages):
+            try:
+                text = page.extract_text() or ""
+            except Exception as e:
+                stats["errors"].append(f"page {i + 1}: text extraction failed: {e}")
+                continue
+            semester = detect_semester_from_pdfplumber(text)
+            if semester:
+                page_semesters[i + 1] = semester
+
+        stats["pages_with_semester"] = len(page_semesters)
+        say(f"      Found {len(page_semesters)} pages with semesters")
+
+        # Pass 2 — pull the timetable table out of each recognised page
+        for i, page in enumerate(pdf.pages):
+            page_num = i + 1
+            if page_num not in page_semesters:
+                say(f"      Page {page_num:2d}: No semester detected, skipping")
+                continue
+
+            semester = page_semesters[page_num]
+            try:
+                tables = page.extract_tables()
+                if not tables:
+                    say(f"      Page {page_num:2d}: No tables found")
+                    continue
+
+                # Process the main timetable table (usually the first/largest one)
+                main_table = max(tables, key=lambda t: len(t) * len(t[0]) if t else 0)
+
+                entries = parse_page_table(main_table, semester, page_num)
+                say(f"      Page {page_num:2d} ({semester:20s}): {len(entries):3d} entries")
+                all_entries.extend(entries)
+            except Exception as e:
+                stats["errors"].append(f"page {page_num}: {e}")
+                say(f"      Page {page_num:2d}: Table extraction error: {e}")
+                continue
+
+    return all_entries, stats
+
+
 # ─── MAIN ─────────────────────────────────────────────────────────────────────
 
 def main():
@@ -212,50 +282,9 @@ def main():
         print(f"ERROR: PDF not found at {PDF_PATH}")
         return
 
-    # Step 1: Use pdfplumber to extract semester from each page
     print("\n[1/3] Extracting semester info from PDF...")
-    page_semesters = {}
-
-    with pdfplumber.open(PDF_PATH) as pdf:
-        for i, page in enumerate(pdf.pages):
-            page_num = i + 1
-            text = page.extract_text()
-            semester = detect_semester_from_pdfplumber(text)
-            if semester:
-                page_semesters[page_num] = semester
-
-    print(f"      Found {len(page_semesters)} pages with semesters")
-
-    # Step 2: Extract tables from each page
-    print("\n[2/3] Extracting tables from PDF...")
-    all_entries = []
-
-    with pdfplumber.open(PDF_PATH) as pdf:
-        for i, page in enumerate(pdf.pages):
-            page_num = i + 1
-
-            if page_num not in page_semesters:
-                print(f"      Page {page_num:2d}: No semester detected, skipping")
-                continue
-
-            semester = page_semesters[page_num]
-
-            try:
-                tables = page.extract_tables()
-                if not tables:
-                    print(f"      Page {page_num:2d}: No tables found")
-                    continue
-
-                # Process the main timetable table (usually the first/largest one)
-                main_table = max(tables, key=lambda t: len(t) * len(t[0]) if t else 0)
-
-                entries = parse_page_table(main_table, semester, page_num)
-                print(f"      Page {page_num:2d} ({semester:20s}): {len(entries):3d} entries")
-                all_entries.extend(entries)
-
-            except Exception as e:
-                print(f"      Page {page_num:2d}: Table extraction error: {e}")
-                continue
+    print("[2/3] Extracting tables from PDF...")
+    all_entries, _stats = extract_entries(PDF_PATH)
 
     print(f"\n{'='*55}")
     print(f"  Total entries extracted: {len(all_entries)}")

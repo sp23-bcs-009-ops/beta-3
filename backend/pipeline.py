@@ -29,7 +29,7 @@ from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 import timetable_service as tt
 from comsats_scraper import get_comsats_direct_answer, is_comsats_question
 from config import settings
-from llm import get_chat_model, get_fallback_chat_model
+from llm import MissingAPIKeyError, get_chat_model, get_fallback_chat_model
 from rag_store import rag_store
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -130,8 +130,25 @@ def _build_chain(system_prompt: str):
 
 
 def _run_chain(system_prompt: str, user_input: str, memory: SessionMemory) -> str:
-    chain = _build_chain(system_prompt)
-    return chain.invoke({"input": user_input, "history": memory.messages})
+    """Run an LLM chain, degrading gracefully instead of raising a 500."""
+    try:
+        chain = _build_chain(system_prompt)
+        return chain.invoke({"input": user_input, "history": memory.messages})
+    except MissingAPIKeyError as e:
+        print(f"[LLM] {e}")
+        return (
+            "⚙️ The AI model isn't configured yet. An admin needs to set "
+            "GROQ_API_KEY (or OPENAI_API_KEY) in backend/.env — or set "
+            "LLM_PROVIDER=ollama to run a local model.\n\n"
+            "Timetable, teacher and room questions still work without a model."
+        )
+    except Exception as e:  # network down, rate limit, model not pulled …
+        print(f"[LLM] chat call failed ({type(e).__name__}): {e}")
+        return (
+            "⚠️ I couldn't reach the AI model just now. Please try again in a "
+            "moment — timetable, teacher and room questions still work offline."
+        )
+
 
 
 # ─────────────────────────────────────────────────────────────────────────────
