@@ -21,13 +21,44 @@ starts three services and opens the browser:
 | **Upload server** | http://localhost:3000/health | timetable PDF → Firestore |
 
 Stop everything with `STOP_CAMPUS_AI.bat` (Windows) or `Ctrl-C` (macOS/Linux).
-Useful flags: `/reinstall` (`--reinstall`) rebuilds dependencies,
-`/nobrowser` skips opening the browser, `--check` (shell) only verifies setup.
+Useful flags: `/expogo` runs in phone mode (QR code for Expo Go),
+`/firewall` opens the ports for your LAN (run as administrator),
+`/reinstall` rebuilds dependencies, `/nobrowser` skips the browser,
+`--check` (shell) only verifies the setup.
 
 Requirements: **Python 3.10+** and **Node.js 18+** on PATH.
 For AI chat answers, paste a free [Groq](https://console.groq.com/keys) key into
 `backend/.env` (`GROQ_API_KEY=…`). OpenAI and local Ollama also work —
 everything except the chat runs fine with no LLM at all.
+
+## 📱 Run it on your phone (Expo Go)
+
+```bat
+START_CAMPUS_AI.bat /expogo          :: Windows
+./START_CAMPUS_AI.sh --expo-go       # macOS / Linux
+```
+
+1. Install **Expo Go** (Play Store / App Store) on the phone.
+2. Put the phone on the **same Wi-Fi** as the PC.
+3. Scan the QR code in the *Campus AI App* window
+   (Android: scan inside Expo Go · iPhone: scan with the Camera app).
+
+The phone figures out your PC's address from the Expo connection, so it calls
+`http://<your-pc-ip>:8000` (AI) and `:3000` (uploads) automatically — no file
+to edit. Verify any time from the app: **My Page → Tools → Service Status**.
+
+**If the phone can't reach the backend**, it is almost always Windows Firewall.
+Right-click `START_CAMPUS_AI.bat` → *Run as administrator*, and start it with
+`/expogo /firewall` to open ports 8000, 3000 and 8081 for the local network.
+
+Other phone notes:
+- **Google sign-in is disabled in Expo Go** (Google rejects the `exp://`
+  redirect). Use your `@cuiatk.edu.pk` email + password; the button explains
+  this and re-enables itself in a development build.
+- `npm run tunnel` works when the phone is on mobile data, but then Metro is
+  remote — set `EXPO_PUBLIC_API_HOST=<your-pc-ip>` in `Frontend/.env`
+  (see `Frontend/.env.example`) or the app won't find the backend.
+- Sanity-check the URL logic any time with `cd Frontend && npm run check:network`.
 
 ## 🤖 Choosing the LLM
 

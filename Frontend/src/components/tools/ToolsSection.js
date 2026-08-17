@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
 import { C } from '../../constants/colors';
 import { can } from '../../constants/config';
-import { describeServerUrl, getAiServerUrl, getTimetableServerUrl } from '../../constants/network';
+import { describeServerUrl, getAiServerUrl, getConnectionHint, getTimetableServerUrl } from '../../constants/network';
 import TimetableUpload from './TimetableUpload';
 
 /**
@@ -105,6 +105,8 @@ function ServiceStatus({ dark }) {
     }
   }
 
+  const [hint, setHint] = useState(null);
+
   async function runCheck() {
     setChecking(true);
     const out = await Promise.all([
@@ -112,6 +114,7 @@ function ServiceStatus({ dark }) {
       probe('tt', `${getTimetableServerUrl()}/health`, describeServerUrl('timetable')),
     ]);
     setResults(out);
+    setHint(out.some(r => !r.ok) ? getConnectionHint() : null);
     setChecking(false);
   }
 
@@ -125,6 +128,13 @@ function ServiceStatus({ dark }) {
           ? <ActivityIndicator color="#fff" size="small" />
           : <Text style={{ color: '#fff', fontSize: 12, fontWeight: '700' }}>Run check</Text>}
       </TouchableOpacity>
+
+      {hint && (
+        <View style={[styles.resultRow, { backgroundColor: '#FEF9C3', borderColor: '#FDE047' }]}>
+          <Text style={{ fontSize: 14 }}>💡</Text>
+          <Text style={{ flex: 1, fontSize: 10, color: '#854D0E', fontWeight: '600', lineHeight: 15 }}>{hint}</Text>
+        </View>
+      )}
 
       {(results || []).map(r => (
         <View key={r.name} style={[styles.resultRow, { backgroundColor: ib, borderColor: bdr }]}>

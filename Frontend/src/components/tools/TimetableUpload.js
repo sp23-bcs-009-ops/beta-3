@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet, Platform } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { C } from '../../constants/colors';
-import { describeServerUrl, getTimetableServerUrl } from '../../constants/network';
+import { describeServerUrl, getConnectionHint, getTimetableServerUrl } from '../../constants/network';
 import { getAuthTokens } from '../../firebase/firestore';
 
 const UPLOAD_TIMEOUT_MS = 5 * 60 * 1000; // pdfplumber is fast; OCR fallback is not
@@ -127,10 +127,10 @@ export default function TimetableUpload({ dark, user, ttMeta, onUploaded }) {
       if (e.name === 'AbortError') {
         setMsg('The upload timed out. Very large scanned PDFs can take a few minutes — try again or use a text-based PDF.');
       } else if (e.message === 'SERVER_DOWN' || /Failed to fetch|Network request failed/i.test(e.message)) {
+        const hint = getConnectionHint();
         setMsg(
           `Cannot reach the timetable server at ${describeServerUrl('timetable')}.\n`
-          + 'Start it with START_CAMPUS_AI.bat, or run:\n'
-          + 'cd Frontend/server && npm install && node index.js',
+          + (hint ? `${hint}\n` : 'Start it with START_CAMPUS_AI.bat, or run:\ncd Frontend/server && npm install && node index.js'),
         );
       } else {
         setMsg(e.message);

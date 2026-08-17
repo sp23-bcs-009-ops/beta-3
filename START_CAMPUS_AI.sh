@@ -8,6 +8,7 @@
 #     3. app        Expo web                http://localhost:8081
 #
 #  Usage:  ./START_CAMPUS_AI.sh              normal start (Ctrl-C stops all)
+#          ./START_CAMPUS_AI.sh --expo-go    phone mode: QR code for Expo Go
 #          ./START_CAMPUS_AI.sh --reinstall  force dependency reinstall
 #          ./START_CAMPUS_AI.sh --check      verify the environment and exit
 # ============================================================================
@@ -22,11 +23,13 @@ VENV="$ROOT/backend/.venv"
 VENV_PY="$VENV/bin/python"
 REINSTALL=0
 CHECK_ONLY=0
+EXPO_GO=0
 
 for arg in "$@"; do
   case "$arg" in
     --reinstall) REINSTALL=1 ;;
     --check)     CHECK_ONLY=1 ;;
+    --expo-go)   EXPO_GO=1 ;;
     *) echo "Unknown option: $arg"; exit 2 ;;
   esac
 done
@@ -131,8 +134,15 @@ trap cleanup INT TERM
 PIDS+=($!)
 (cd Frontend/server && node index.js) &
 PIDS+=($!)
-(cd Frontend && npx expo start --web --port "$APP_PORT") &
+if [ "$EXPO_GO" = "1" ]; then
+  (cd Frontend && npx expo start --lan --port "$APP_PORT") &
+else
+  (cd Frontend && npx expo start --web --port "$APP_PORT") &
+fi
 PIDS+=($!)
+
+LAN_IP="$( (ipconfig getifaddr en0 2>/dev/null || hostname -I 2>/dev/null | awk '{print $1}') || true )"
+[ -n "${LAN_IP:-}" ] || LAN_IP="127.0.0.1"
 
 wait_url() {
   local url="$1" tries="${2:-60}"
@@ -148,17 +158,35 @@ echo "       waiting for the backend..."
 wait_url "http://127.0.0.1:$BACKEND_PORT/health" 90
 echo "       waiting for the upload server..."
 wait_url "http://127.0.0.1:$TT_PORT/health" 30
-echo "       waiting for the app to build (first build can take a minute)..."
-wait_url "http://127.0.0.1:$APP_PORT/" 180
+if [ "$EXPO_GO" = "1" ]; then
+  echo "       waiting for Metro (QR code appears above)..."
+  wait_url "http://127.0.0.1:$APP_PORT/status" 120
+else
+  echo "       waiting for the app to build (first build can take a minute)..."
+  wait_url "http://127.0.0.1:$APP_PORT/" 180
+fi
 
 echo ""
 echo " ============================================"
 echo "   Campus AI is running"
 echo ""
-echo "   App        http://localhost:$APP_PORT"
-echo "   Backend    http://localhost:$BACKEND_PORT/health"
-echo "   API docs   http://localhost:$BACKEND_PORT/docs"
-echo "   Uploads    http://localhost:$TT_PORT/health"
+if [ "$EXPO_GO" = "1" ]; then
+  echo "   PHONE MODE - Expo Go"
+  echo "     1. Install Expo Go on your phone"
+  echo "     2. Same Wi-Fi as this computer"
+  echo "     3. Scan the QR code printed above"
+  echo ""
+  echo "     This computer:  $LAN_IP"
+  echo "     Phone -> backend: http://$LAN_IP:$BACKEND_PORT"
+  echo "     Phone -> uploads: http://$LAN_IP:$TT_PORT"
+else
+  echo "   App        http://localhost:$APP_PORT"
+  echo "   Backend    http://localhost:$BACKEND_PORT/health"
+  echo "   API docs   http://localhost:$BACKEND_PORT/docs"
+  echo "   Uploads    http://localhost:$TT_PORT/health"
+  echo ""
+  echo "   Phone instead of browser?  ./START_CAMPUS_AI.sh --expo-go"
+fi
 echo ""
 echo "   Press Ctrl-C to stop everything."
 echo " ============================================"

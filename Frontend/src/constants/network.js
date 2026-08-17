@@ -35,6 +35,13 @@ export const SERVICE_PORTS = {
   timetable: 3000,
 };
 
+// Hosts that mean "Metro is reachable, but the PC's LAN IP is not this".
+// With `expo start --tunnel` the bundle comes from an ngrok-style domain, so
+// http://<that host>:8000 would never reach the laptop running the backend.
+const TUNNEL_HOST_RE = /\.(exp\.direct|ngrok\.io|ngrok-free\.app|trycloudflare\.com)$/i;
+
+export const isTunnelHost = (host = getDevHost()) => TUNNEL_HOST_RE.test(String(host || ''));
+
 function cleanHost(value) {
   if (!value || typeof value !== 'string') return null;
   return value.trim().replace(/^https?:\/\//, '').replace(/:\d+$/, '') || null;
@@ -60,10 +67,12 @@ function getHostFromWeb() {
 }
 
 export function getDevHost() {
+  // An explicit override wins: use it when the servers run on another machine,
+  // or when Metro is tunnelled and can't tell us the PC's LAN address.
   return (
+    cleanHost(getEnv('EXPO_PUBLIC_API_HOST')) ||
     getHostFromMetro() ||
     getHostFromWeb() ||
-    cleanHost(getEnv('EXPO_PUBLIC_API_HOST')) ||
     DEFAULT_HOST
   );
 }
@@ -88,7 +97,9 @@ export function getServiceUrl(service, envOverrideName) {
     return API_PROXY_PREFIX[service];
   }
 
-  // Native → LAN host + real port
+  // Native (Expo Go / device build) → LAN host of the PC + the real port.
+  // getDevHost() reads the Metro script URL, so scanning the QR code from a
+  // phone on the same Wi-Fi just works with no configuration.
   return `http://${getDevHost()}:${SERVICE_PORTS[service]}`;
 }
 
@@ -100,6 +111,25 @@ export function getServerUrl(port, envOverrideName) {
 
 export const getAiServerUrl = () => getServiceUrl('ai', 'EXPO_PUBLIC_AI_SERVER_URL');
 export const getTimetableServerUrl = () => getServiceUrl('timetable', 'EXPO_PUBLIC_TIMETABLE_SERVER_URL');
+
+/**
+ * Why a phone might not reach the servers — used by the Service Status tool
+ * and the upload error message. Returns null when everything looks fine.
+ */
+export function getConnectionHint() {
+  if (isWeb()) return null;
+  const host = getDevHost();
+  if (isTunnelHost(host)) {
+    return 'Expo is running in tunnel mode, so the app cannot guess your PC\'s address. '
+      + 'Start with "npm run go" (LAN mode) instead, or set EXPO_PUBLIC_API_HOST '
+      + 'to your PC\'s IP in Frontend/.env.';
+  }
+  if (host === '127.0.0.1' || host === 'localhost') {
+    return 'The app resolved the backend to this device (localhost). On a phone that is the '
+      + 'phone itself — set EXPO_PUBLIC_API_HOST to your PC\'s LAN IP in Frontend/.env.';
+  }
+  return null;
+}
 
 /** Human-readable target, for error messages and the status tool. */
 export function describeServerUrl(service) {

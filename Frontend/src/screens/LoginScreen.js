@@ -3,9 +3,7 @@ import {
   View, Text, TouchableOpacity, ScrollView,
   StyleSheet, StatusBar, KeyboardAvoidingView, Platform, ActivityIndicator,
 } from 'react-native';
-import DateTimePicker from '@react-native-community/datetimepicker';
-import DatePicker from 'react-datepicker';
-import 'react-datepicker/dist/react-datepicker.css';
+import DobPicker from '../components/ui/DobPicker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { C } from '../constants/colors';
 import { ALLOWED_DOMAIN, USER_TYPES } from '../constants/config';
@@ -14,8 +12,16 @@ import { COMSATSLogo, InputField, PrimaryButton, ErrBanner } from '../components
 import { authSignUp, authSignIn, authSendVerification, authGetUser, authGoogleSignIn, saveUserProfile, getUserProfile } from '../firebase/firestore';
 import * as WebBrowser from 'expo-web-browser';
 import * as Google from 'expo-auth-session/providers/google';
+import Constants from 'expo-constants';
 
 WebBrowser.maybeCompleteAuthSession();
+
+// Google OAuth cannot complete inside Expo Go: the redirect becomes
+// exp://<lan-ip>:8081, which Google rejects for a Web client type. Email +
+// password sign-in works everywhere, so in Expo Go we say that plainly
+// instead of bouncing the user into a Google error page. A development build
+// (npx expo run:android) re-enables the button automatically.
+const IS_EXPO_GO = Constants.appOwnership === 'expo' && Platform.OS !== 'web';
 
 // ⚠️ Replace with your actual Google OAuth Client IDs from Google Cloud Console
 const GOOGLE_CLIENT_ID_ANDROID = '245229034731-v0c3ul7q8206r6t8drttjen4lcbvb6c9.apps.googleusercontent.com';
@@ -50,6 +56,18 @@ export default function LoginScreen({ onLogin, onGuest }) {
       handleGoogleResponse(id_token);
     }
   }, [googleResponse]);
+
+  async function startGoogleSignIn() {
+    if (IS_EXPO_GO) {
+      setErr('Google sign-in needs a development build. In Expo Go, sign in with your @cuiatk.edu.pk email and password.');
+      return;
+    }
+    try {
+      await googlePromptAsync();
+    } catch (ex) {
+      setErr('Google sign in could not start: ' + ex.message);
+    }
+  }
 
   async function handleGoogleResponse(token) {
     setLoading(true); setErr('');
@@ -250,8 +268,8 @@ async function handleCheckVerification() {
               </View>
 
               <TouchableOpacity
-                onPress={() => googlePromptAsync()}
-                disabled={!googleRequest || loading}
+                onPress={startGoogleSignIn}
+                disabled={loading || (!IS_EXPO_GO && !googleRequest)}
                 style={[styles.guestBtn, { flexDirection: 'row', gap: 10, marginBottom: 10, borderColor: '#DB4437' }]}>
                 <Text style={{ fontSize: 18 }}>🔴</Text>
                 <Text style={{ fontSize: 13, fontWeight: '700', color: '#DB4437' }}>Continue with Google</Text>
@@ -304,35 +322,13 @@ async function handleCheckVerification() {
                 <Text style={{ fontSize: 13, color: dob ? '#1A0F4A' : '#B0A8D8' }}>{dob || 'Select date of birth'}</Text>
                 <Text style={{ fontSize: 16 }}>📅</Text>
               </TouchableOpacity>
-              {showDobPick && Platform.OS === 'web' && (
-                <DatePicker
-                  selected={dobDate}
-                  onChange={(date) => {
-                    if (date) {
-                      setDobDate(date);
-                      setDob(date.toISOString().split('T')[0]);
-                    }
-                    setShowDobPick(false);
-                  }}
-                  maxDate={new Date()}
-                  inline
-                />
-              )}
-              {showDobPick && Platform.OS !== 'web' && (
-                <DateTimePicker
-                  value={dobDate}
-                  mode="date"
-                  display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                  maximumDate={new Date()}
-                  onChange={(_, selected) => {
-                    setShowDobPick(Platform.OS === 'ios');
-                    if (selected) {
-                      setDobDate(selected);
-                      setDob(selected.toISOString().split('T')[0]);
-                    }
-                  }}
-                />
-              )}
+              <DobPicker
+                visible={showDobPick}
+                value={dobDate}
+                maximumDate={new Date()}
+                onChange={(date, iso) => { setDobDate(date); setDob(iso); }}
+                onClose={() => setShowDobPick(false)}
+              />
               <InputField label="University Email" value={email} onChangeText={v => { setEmail(v); setErr(''); }}
                 placeholder="sp23-bcs-012@cuiatk.edu.pk" keyboardType="email-address" />
               <InputField label="Password" value={password} onChangeText={setPassword}

@@ -16,7 +16,10 @@ REM     * detects ports already in use instead of failing silently later
 REM     * waits for each service to answer before opening the browser
 REM     * every failure prints what to do next and keeps the window open
 REM
-REM  Usage:  START_CAMPUS_AI.bat            normal start
+REM  Usage:  START_CAMPUS_AI.bat            normal start (Expo web in browser)
+REM          START_CAMPUS_AI.bat /expogo    phone mode: QR code for Expo Go
+REM          START_CAMPUS_AI.bat /firewall  also allow ports 8000/3000 through
+REM                                         Windows Firewall (needs admin)
 REM          START_CAMPUS_AI.bat /reinstall force dependency reinstall
 REM          START_CAMPUS_AI.bat /nobrowser do not open the browser
 REM ============================================================================
@@ -32,6 +35,8 @@ set "VENV=%ROOT%\backend\.venv"
 set "VENV_PY=%VENV%\Scripts\python.exe"
 set "REINSTALL=0"
 set "OPENBROWSER=1"
+set "EXPOGO=0"
+set "FIREWALL=0"
 
 :parse_args
 if "%~1"=="" goto args_done
@@ -39,6 +44,10 @@ if /i "%~1"=="/reinstall"  set "REINSTALL=1"
 if /i "%~1"=="--reinstall" set "REINSTALL=1"
 if /i "%~1"=="/nobrowser"  set "OPENBROWSER=0"
 if /i "%~1"=="--nobrowser" set "OPENBROWSER=0"
+if /i "%~1"=="/expogo"     set "EXPOGO=1"
+if /i "%~1"=="--expo-go"   set "EXPOGO=1"
+if /i "%~1"=="/firewall"   set "FIREWALL=1"
+if /i "%~1"=="--firewall"  set "FIREWALL=1"
 shift
 goto parse_args
 :args_done
@@ -167,18 +176,49 @@ call :check_port %BACKEND_PORT% "Campus AI backend"
 call :check_port %TT_PORT%      "timetable upload server"
 call :check_port %APP_PORT%     "Expo web app"
 
+REM ------------------------------------------------- 5b. LAN IP + firewall
+set "LAN_IP="
+for /f "usebackq tokens=*" %%I in (`powershell -NoProfile -Command "(Get-NetIPConfiguration | Where-Object { $_.IPv4DefaultGateway -and $_.NetAdapter.Status -eq 'Up' } | Select-Object -First 1 -ExpandProperty IPv4Address).IPAddress" 2^>nul`) do set "LAN_IP=%%I"
+if not defined LAN_IP set "LAN_IP=127.0.0.1"
+
+if "%FIREWALL%"=="1" (
+    net session >nul 2>&1
+    if errorlevel 1 (
+        echo        NOTE: /firewall needs an elevated prompt - right-click this file
+        echo              and choose "Run as administrator" to add the rules.
+    ) else (
+        netsh advfirewall firewall delete rule name="Campus AI backend" >nul 2>&1
+        netsh advfirewall firewall delete rule name="Campus AI upload server" >nul 2>&1
+        netsh advfirewall firewall delete rule name="Campus AI Metro" >nul 2>&1
+        netsh advfirewall firewall add rule name="Campus AI backend" dir=in action=allow protocol=TCP localport=%BACKEND_PORT% >nul
+        netsh advfirewall firewall add rule name="Campus AI upload server" dir=in action=allow protocol=TCP localport=%TT_PORT% >nul
+        netsh advfirewall firewall add rule name="Campus AI Metro" dir=in action=allow protocol=TCP localport=%APP_PORT% >nul
+        echo        firewall rules added for ports %BACKEND_PORT%, %TT_PORT%, %APP_PORT%
+    )
+)
+
 REM --------------------------------------------------------- 6. Start services
 echo  [6/6] Starting services...
 start "Campus AI Backend" cmd /k "cd /d "%ROOT%\backend" && "%VENV_PY%" -m uvicorn API:app --host 0.0.0.0 --port %BACKEND_PORT%"
 start "Campus AI Upload Server" cmd /k "cd /d "%ROOT%\Frontend\server" && node index.js"
-start "Campus AI App" cmd /k "cd /d "%ROOT%\Frontend" && npx expo start --web --port %APP_PORT%"
+if "%EXPOGO%"=="1" (
+    set "OPENBROWSER=0"
+    start "Campus AI App" cmd /k "cd /d "%ROOT%\Frontend" && npx expo start --lan --port %APP_PORT%"
+) else (
+    start "Campus AI App" cmd /k "cd /d "%ROOT%\Frontend" && npx expo start --web --port %APP_PORT%"
+)
 
 echo        waiting for the backend...
 call :wait_url "http://127.0.0.1:%BACKEND_PORT%/health" 90
 echo        waiting for the upload server...
 call :wait_url "http://127.0.0.1:%TT_PORT%/health" 30
-echo        waiting for the app to build  ^(first build can take a minute^)...
-call :wait_url "http://127.0.0.1:%APP_PORT%/" 180
+if "%EXPOGO%"=="1" (
+    echo        waiting for Metro  ^(QR code appears in the app window^)...
+    call :wait_url "http://127.0.0.1:%APP_PORT%/status" 120
+) else (
+    echo        waiting for the app to build  ^(first build can take a minute^)...
+    call :wait_url "http://127.0.0.1:%APP_PORT%/" 180
+)
 
 if "%OPENBROWSER%"=="1" start "" "http://localhost:%APP_PORT%"
 
@@ -186,13 +226,28 @@ echo.
 echo  ============================================
 echo    Campus AI is running
 echo.
-echo    App        http://localhost:%APP_PORT%
-echo    Backend    http://localhost:%BACKEND_PORT%/health
-echo    API docs   http://localhost:%BACKEND_PORT%/docs
-echo    Uploads    http://localhost:%TT_PORT%/health
-echo.
-echo    The app calls the backend through /api/ai and /api/tt on its own
-echo    address, so phones and shared links work without extra setup.
+if "%EXPOGO%"=="1" (
+    echo    PHONE MODE - Expo Go
+    echo      1. Install "Expo Go" from the Play Store / App Store
+    echo      2. Put the phone on the SAME Wi-Fi as this PC
+    echo      3. Scan the QR code in the "Campus AI App" window
+    echo         ^(Android: scan in Expo Go   iPhone: scan with the Camera app^)
+    echo.
+    echo      This PC on the network:  %LAN_IP%
+    echo      Phone will call backend: http://%LAN_IP%:%BACKEND_PORT%
+    echo      Phone will call uploads: http://%LAN_IP%:%TT_PORT%
+    echo.
+    echo      If the phone shows "cannot reach the backend", Windows Firewall
+    echo      is blocking it - close this, right-click START_CAMPUS_AI.bat,
+    echo      "Run as administrator", and pass /expogo /firewall
+) else (
+    echo    App        http://localhost:%APP_PORT%
+    echo    Backend    http://localhost:%BACKEND_PORT%/health
+    echo    API docs   http://localhost:%BACKEND_PORT%/docs
+    echo    Uploads    http://localhost:%TT_PORT%/health
+    echo.
+    echo    Phone instead of browser?  START_CAMPUS_AI.bat /expogo
+)
 echo.
 echo    To stop everything: run STOP_CAMPUS_AI.bat
 echo  ============================================

@@ -189,6 +189,24 @@ a phone on the same Wi-Fi works with no configuration. Client-side overrides:
 `EXPO_PUBLIC_AI_SERVER_URL`, `EXPO_PUBLIC_TIMETABLE_SERVER_URL`, or
 `EXPO_PUBLIC_DISABLE_PROXY=1` to go back to direct `host:port` URLs.
 
+## 📱 Expo Go checklist
+
+| Item | State |
+|---|---|
+| Native bundle builds (android/ios) | ✅ verified |
+| Web-only libs excluded from native | ✅ `react-datepicker` is web-only via `DobPicker.web.js` / `DobPicker.native.js` |
+| Package versions match Expo SDK 54 | ✅ checked against `expo/bundledNativeModules.json` |
+| Babel plugin for Reanimated 4 | ✅ `react-native-worklets/plugin` |
+| Backend URL on a phone | ✅ derived from the Metro LAN host (`npm run check:network`) |
+| Google sign-in | ⚠️ unavailable in Expo Go by design — email/password works |
+
+```bash
+npm run go        # expo start --lan     → scan the QR in Expo Go
+npm run tunnel    # expo start --tunnel  → needs EXPO_PUBLIC_API_HOST
+npm run web       # browser
+npm run check:network   # prove which URLs each platform will call
+```
+
 ## 🧰 Tools live in My Page
 
 Admin/utility features are grouped in **My Page → Tools** instead of the Home

@@ -3,12 +3,12 @@ import {
   View, Text, ScrollView, TouchableOpacity,
   TextInput, StyleSheet, Linking, Platform,
 } from 'react-native';
-import DateTimePicker from '@react-native-community/datetimepicker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { C } from '../constants/colors';
 import { SEM_LABELS } from '../constants/config';
 import { calcAge } from '../utils/helpers';
 import { InfoRow } from '../components/ui';
+import DobPicker from '../components/ui/DobPicker';
 import ToolsSection from '../components/tools/ToolsSection';
 
 export default function ProfileScreen({
@@ -136,15 +136,13 @@ export default function ProfileScreen({
                     <Text style={{ fontSize: 13, color: dob ? tp : muted }}>{dob || 'Select date'}</Text>
                     <Text style={{ fontSize: 15 }}>📅</Text>
                   </TouchableOpacity>
-                  {showDobPick && (
-                    <DateTimePicker value={dobObj} mode="date"
-                      display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                      maximumDate={new Date()}
-                      onChange={(_, selected) => {
-                        setShowDobPick(Platform.OS === 'ios');
-                        if (selected) { setDobObj(selected); setDob(selected.toISOString().split('T')[0]); }
-                      }} />
-                  )}
+                  <DobPicker
+                    visible={showDobPick}
+                    value={dobObj}
+                    maximumDate={new Date()}
+                    onChange={(date, iso) => { setDobObj(date); setDob(iso); }}
+                    onClose={() => setShowDobPick(false)}
+                  />
                 </>
               : <Text style={{ fontSize: 13, fontWeight: '600', color: tp }}>
                   {dob ? new Date(dob).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' }) : <Text style={{ color: muted }}>Not set</Text>}
