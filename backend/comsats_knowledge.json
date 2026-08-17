@@ -1,0 +1,34 @@
+{
+  "source": "https://www.comsats.edu.pk/",
+  "updated_at": "2026-08-16T19:30:03Z",
+  "page_count": 0,
+  "chunk_count": 0,
+  "pages": [],
+  "chunks": [],
+  "errors": [
+    {
+      "url": "https://www.comsats.edu.pk/default.aspx",
+      "error": "<urlopen error TLS/SSL connection has been closed (EOF) (_ssl.c:992)>"
+    },
+    {
+      "url": "https://www.comsats.edu.pk/about-comsats.aspx",
+      "error": "<urlopen error TLS/SSL connection has been closed (EOF) (_ssl.c:992)>"
+    },
+    {
+      "url": "https://www.comsats.edu.pk/campuses.aspx",
+      "error": "<urlopen error TLS/SSL connection has been closed (EOF) (_ssl.c:992)>"
+    },
+    {
+      "url": "https://www.comsats.edu.pk/admissions.aspx",
+      "error": "<urlopen error TLS/SSL connection has been closed (EOF) (_ssl.c:992)>"
+    },
+    {
+      "url": "https://www.comsats.edu.pk/academic-programs.aspx",
+      "error": "<urlopen error TLS/SSL connection has been closed (EOF) (_ssl.c:992)>"
+    },
+    {
+      "url": "https://www.comsats.edu.pk/students.aspx",
+      "error": "<urlopen error TLS/SSL connection has been closed (EOF) (_ssl.c:992)>"
+    }
+  ]
+}
