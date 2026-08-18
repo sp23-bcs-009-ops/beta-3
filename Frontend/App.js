@@ -15,7 +15,6 @@ import ClassScreen from './src/screens/ClassScreen';
 import UniNewsScreen from './src/screens/UniNewsScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import ChatScreen from './src/screens/ChatScreen';
-import InternalScreen from './src/screens/InternalScreen';
 
 export default function App() {
   const [screen, setScreen] = useState('login');
@@ -224,12 +223,6 @@ export default function App() {
             ttMeta={ttMetaWithRows}
             onTTUploaded={() => reloadTT()}
           />
-        );
-      case 'internal':
-        return (
-          <View style={{ flex: 1, backgroundColor: dark ? '#0A0A1E' : '#F5F4FF' }}>
-            <InternalScreen user={user} dark={dark} />
-          </View>
         );
       default:
         return null;

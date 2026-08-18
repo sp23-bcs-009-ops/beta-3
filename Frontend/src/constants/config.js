@@ -54,7 +54,6 @@ export const NAV_TABS = [
   { key: 'home',    label: 'Home',      icon: 'M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z' },
   { key: 'uninews', label: 'Uni News',  icon: 'M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z' },
   { key: 'profile', label: 'My Page',   icon: 'M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z' },
-  { key: 'internal', label: 'Internal', icon: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z' },
 ];
 
 export const USER_TYPES = [

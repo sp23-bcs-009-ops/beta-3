@@ -174,20 +174,17 @@ npx expo start --ios
 
 ---
 
-## 🌐 Networking (same-origin proxy)
+## 🌐 Networking
 
-The web app never hard-codes `http://localhost:8000`. It calls its own origin
-and the Expo dev server proxies the request (`devProxy.js` + `metro.config.js`):
+`src/constants/network.js` → `getServerUrl(port, envVar)`:
 
-| App calls | Proxied to | Override with |
-|---|---|---|
-| `/api/ai/...` | `http://127.0.0.1:8000` | `AI_BACKEND_URL` |
-| `/api/tt/...` | `http://127.0.0.1:3000` | `TIMETABLE_SERVER_URL` |
+1. `EXPO_PUBLIC_AI_SERVER_URL` / `EXPO_PUBLIC_TIMETABLE_SERVER_URL` win.
+2. Web on a port-prefixed https host (`8081-abc.host.app`) → `https://8000-abc.host.app`.
+3. Web on any other public domain → `''` (same origin, relative paths).
+4. localhost, LAN, or native → `http://<host>:<port>`.
 
-Native builds (Expo Go / device) use the Metro LAN host with the real ports, so
-a phone on the same Wi-Fi works with no configuration. Client-side overrides:
-`EXPO_PUBLIC_AI_SERVER_URL`, `EXPO_PUBLIC_TIMETABLE_SERVER_URL`, or
-`EXPO_PUBLIC_DISABLE_PROXY=1` to go back to direct `host:port` URLs.
+Rule 4 is why Expo Go works with no setup: the LAN host is read from the Metro
+connection. `npm run check:network` prints what every platform resolves to.
 
 ## 📱 Expo Go checklist
 
@@ -198,6 +195,7 @@ a phone on the same Wi-Fi works with no configuration. Client-side overrides:
 | Package versions match Expo SDK 54 | ✅ checked against `expo/bundledNativeModules.json` |
 | Babel plugin for Reanimated 4 | ✅ `react-native-worklets/plugin` |
 | Backend URL on a phone | ✅ derived from the Metro LAN host (`npm run check:network`) |
+| Internal tab | ✅ removed — links live in My Page → Campus Tools |
 | Google sign-in | ⚠️ unavailable in Expo Go by design — email/password works |
 
 ```bash

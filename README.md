@@ -16,7 +16,7 @@ starts three services and opens the browser:
 
 | Service | URL | What it does |
 |---|---|---|
-| **App** | http://localhost:8081 | Expo web — same code runs on Android/iOS |
+| **App** | http://localhost:19006 | Expo web — same code runs on Android/iOS |
 | **Backend** | http://localhost:8000/health | FastAPI + RAG · API docs at `/docs` |
 | **Upload server** | http://localhost:3000/health | timetable PDF → Firestore |
 
@@ -85,33 +85,37 @@ Staff and teachers upload the timetable PDF from **My Page → Tools →
 Timetable Upload**. The pipeline is:
 
 ```
-PDF ─► pdfplumber bridge (backend/pdf_bridge.py)   ← default: exact, seconds
-        └► OCR fallback (pdf2pic + tesseract.js)   ← only for scanned PDFs
-             ─► one Firestore document per semester (timetables/cs_sem6 …)
+PDF ─► 1. pdfplumber  backend/scripts/extract_for_upload.py  ← exact, seconds
+       2. pdf-parse   text layer (no native tools needed)
+       3. OCR         pdf2pic + tesseract.js (scanned PDFs only)
 ```
 
-COMSATS timetables are text PDFs, so the bridge reads the real table cells
-instead of OCR-ing images — no GraphicsMagick/Ghostscript needed. Test it
-straight from the command line:
+COMSATS timetables are text PDFs, so tier 1 reads the real table cells instead
+of OCR-ing images — no GraphicsMagick/Ghostscript needed. If Firestore refuses
+the write the upload still succeeds: the parsed JSON is kept in
+`Frontend/server/uploads/parsed_<ts>.json` and the response carries
+`firestore:false` with the reason. Test the extractor directly:
 
 ```bash
-python backend/pdf_bridge.py backend/timetable.pdf | head -c 400
+python backend/scripts/extract_for_upload.py backend/timetable.pdf | head -c 400
 ```
 
 ## 🌐 How the app reaches the backend
 
-On web the app calls **its own origin** and the Expo dev server proxies:
+`Frontend/src/constants/network.js` → `getServerUrl(port, envVar)` resolves in
+this order:
 
-```
-/api/ai/…  ─►  http://127.0.0.1:8000   (AI backend)
-/api/tt/…  ─►  http://127.0.0.1:3000   (upload server)
-```
+| # | Situation | Result |
+|---|---|---|
+| 1 | `EXPO_PUBLIC_AI_SERVER_URL` / `EXPO_PUBLIC_TIMETABLE_SERVER_URL` set | that URL |
+| 2 | Web on a port-prefixed https host (`8081-abc.host.app`) | `https://8000-abc.host.app` |
+| 3 | Web on any other public domain | `''` — same origin, relative paths |
+| 4 | localhost, LAN, or native (Expo Go) | `http://<host>:<port>` |
 
-That keeps it working on localhost, over the LAN, and behind an https preview
-where only one port is reachable. Native builds use the Metro LAN host with the
-real ports. Override any of it with env vars:
-`EXPO_PUBLIC_AI_SERVER_URL`, `EXPO_PUBLIC_TIMETABLE_SERVER_URL`,
-`AI_BACKEND_URL`, `TIMETABLE_SERVER_URL`.
+Rule 3 keeps a deployed app working behind one https origin (calling
+`http://localhost:8000` from a hosted page would hit the *visitor's* machine).
+Rule 4 is what makes a phone work: the LAN host comes from the Metro
+connection. Prove it any time with `cd Frontend && npm run check:network`.
 
 ## 📦 What's inside
 
@@ -123,13 +127,11 @@ Campus_AI/
 │   ├─ pipeline.py             ← intent router + per-session chat memory
 │   ├─ timetable_service.py    ← deterministic timetable/teacher/room logic
 │   ├─ rag_store.py            ← ChromaDB vector store (COMSATS website)
-│   ├─ pdf_bridge.py           ← pdfplumber → app-ready JSON (upload bridge)
+│   ├─ scripts/extract_for_upload.py ← pdfplumber → app-ready upload JSON
 │   ├─ llm.py / config.py      ← swap Groq ⇄ OpenAI ⇄ Ollama with 2 env vars
-│   └─ tests/                  ← 30 routing regression tests (pytest)
+│   └─ tests/                  ← 36 tests incl. a 1,193-question routing sweep
 ├─ Frontend/                   ← Expo / React Native app (web + mobile)
-│   ├─ devProxy.js             ← same-origin /api proxy for the dev server
-│   ├─ metro.config.js         ← wires the proxy into Metro
-│   ├─ server/                 ← timetable upload server (pdfplumber bridge)
+│   ├─ server/                 ← timetable upload server (3-tier PDF parsing)
 │   └─ src/components/tools/   ← Tools shown in My Page (upload, diagnostics)
 ├─ dashboard/                  ← React admin dashboard (Firebase data)
 ├─ scripts/
@@ -142,8 +144,15 @@ Campus_AI/
 ## 🧪 Tests
 
 ```bash
-cd backend && python -m pytest tests -q     # 30 passed
+cd backend && python -m pytest tests -q     # 36 passed
 ```
+
+`tests/test_1000_sentences.py` generates **1,193 questions** from the real data
+(every teacher, class and room) across templates for availability, schedules,
+class aliases, rooms, COMSATS info, greetings, off-topic, typos, follow-ups and
+edge cases (empty, emoji, SQL injection, Urdu, 500 chars). It asserts zero
+exceptions, zero empty answers and under 2% intent misroutes — currently
+**0.00%**.
 
 ## 🐳 Docker (demo day)
 

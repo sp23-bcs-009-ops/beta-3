@@ -194,6 +194,23 @@ def refresh_comsats_knowledge(max_pages=20):
         "chunks": chunks,
         "errors": errors,
     }
+
+    # NEVER destroy a good cache with an empty scrape. Without this guard a
+    # single offline/blocked run (no internet, DNS failure, site down) rewrote
+    # comsats_knowledge.json with chunk_count 0 and the RAG answers silently
+    # went blank until someone re-scraped successfully.
+    if not chunks:
+        previous = load_comsats_knowledge()
+        if previous.get("chunks"):
+            print(
+                f"[SCRAPER] scrape returned 0 chunks ({len(errors)} error(s)) — "
+                f"keeping the previous cache of {previous.get('chunk_count', 0)} chunks"
+            )
+            previous = dict(previous)
+            previous["errors"] = errors
+            previous["last_failed_refresh"] = payload["updated_at"]
+            return previous
+
     CACHE_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     return payload
 

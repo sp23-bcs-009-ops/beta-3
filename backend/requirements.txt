@@ -10,8 +10,7 @@ chromadb>=0.5
 langchain>=0.2
 langchain-core>=0.2
 langchain-ollama>=0.1
-langchain-openai>=0.1
-langchain-groq>=0.1
+langchain-openai>=0.1   # also used for Groq via base_url
 
 # PDF timetable parsing (pdfplumber bridge used by the upload server)
 pdfplumber>=0.11

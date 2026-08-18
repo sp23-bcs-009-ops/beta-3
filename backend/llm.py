@@ -1,50 +1,44 @@
 """
-LLM provider abstraction — swap models by changing TWO env vars:
+LLM provider abstraction — swap models by changing env vars only:
 
-    LLM_PROVIDER=groq
-    GROQ_API_KEY=gsk_...
+    GROQ_API_KEY=gsk_...          → free Groq cloud AI (nothing else needed)
+    LLM_PROVIDER=openai  OPENAI_API_KEY=sk-...
+    LLM_PROVIDER=ollama                            (fully local)
 
-    LLM_PROVIDER=openai
-    OPENAI_API_KEY=sk-...
+Groq speaks the OpenAI wire protocol, so it is reached through
+langchain_openai.ChatOpenAI with base_url pointed at Groq — one client
+library, no extra dependency.
 
-    LLM_PROVIDER=ollama          (fully local, no key needed)
-
-Everything else in the codebase just calls get_chat_model() and never
-cares whether it's talking to Groq (demo day), OpenAI, or Ollama (local dev).
-
-Every provider also exposes a *fallback* model through
-get_fallback_chat_model(): a smaller/cheaper model of the same family that the
-pipeline attaches with `.with_fallbacks(...)`, so a single overloaded or
-un-pulled model never takes the whole assistant down.
+Everything else in the codebase just calls get_chat_model() and never cares
+which provider is behind it.
 """
 from functools import lru_cache
 
 from config import settings
 
-# Providers that need an API key to work at all.
-_KEYED_PROVIDERS = {"groq": "GROQ_API_KEY", "openai": "OPENAI_API_KEY"}
+GROQ_BASE_URL = "https://api.groq.com/openai/v1"
+GROQ_FALLBACK_MODEL = "llama-3.1-8b-instant"
 
 
 class MissingAPIKeyError(RuntimeError):
     """Raised when the selected provider has no API key configured."""
 
 
-def _require_key(provider: str, key: str) -> None:
-    if not key:
-        env_name = _KEYED_PROVIDERS.get(provider, "API_KEY")
+def _groq_chat(model: str, temperature: float, max_tokens: int):
+    """Groq through the OpenAI-compatible client."""
+    from langchain_openai import ChatOpenAI
+
+    if not settings.groq_api_key:
         raise MissingAPIKeyError(
-            f"LLM_PROVIDER={provider} but {env_name} is empty. "
-            f"Set {env_name} in backend/.env (copy backend/.env.example), "
-            "or set LLM_PROVIDER=ollama to run fully local."
+            "LLM_PROVIDER=groq but GROQ_API_KEY is empty. Get a free key at "
+            "https://console.groq.com/keys and put it in backend/.env, or set "
+            "LLM_PROVIDER=ollama to run fully local."
         )
 
-
-def _groq_model(model: str, temperature: float, max_tokens: int):
-    from langchain_groq import ChatGroq
-
-    return ChatGroq(
+    return ChatOpenAI(
         model=model,
         api_key=settings.groq_api_key,
+        base_url=GROQ_BASE_URL,
         temperature=temperature,
         max_tokens=max_tokens,
         timeout=30,
@@ -55,15 +49,17 @@ def _groq_model(model: str, temperature: float, max_tokens: int):
 @lru_cache(maxsize=8)
 def get_chat_model(temperature: float = 0.2, max_tokens: int = 300):
     """Primary chat model for the configured provider."""
-    provider = settings.llm_provider
+    if settings.llm_provider == "groq":
+        return _groq_chat(settings.groq_model, temperature, max_tokens)
 
-    if provider == "groq":
-        _require_key("groq", settings.groq_api_key)
-        return _groq_model(settings.groq_model, temperature, max_tokens)
-
-    if provider == "openai":
-        _require_key("openai", settings.openai_api_key)
+    if settings.llm_provider == "openai":
         from langchain_openai import ChatOpenAI
+
+        if not settings.openai_api_key:
+            raise MissingAPIKeyError(
+                "LLM_PROVIDER=openai but OPENAI_API_KEY is empty. Set it in "
+                "backend/.env, or set GROQ_API_KEY to use the free Groq tier."
+            )
 
         return ChatOpenAI(
             model=settings.openai_model,
@@ -85,17 +81,13 @@ def get_chat_model(temperature: float = 0.2, max_tokens: int = 300):
 
 @lru_cache(maxsize=8)
 def get_fallback_chat_model(temperature: float = 0.2, max_tokens: int = 300):
-    """Secondary model used when the primary model is unavailable/overloaded."""
-    provider = settings.llm_provider
-
-    if provider == "groq":
-        if not settings.groq_api_key:
+    """Secondary model used when the primary one is unavailable/overloaded."""
+    if settings.llm_provider == "groq":
+        if not settings.groq_api_key or settings.groq_model == GROQ_FALLBACK_MODEL:
             return None
-        if settings.groq_fallback_model == settings.groq_model:
-            return None
-        return _groq_model(settings.groq_fallback_model, temperature, max_tokens)
+        return _groq_chat(GROQ_FALLBACK_MODEL, temperature, max_tokens)
 
-    if provider == "openai":
+    if settings.llm_provider == "openai":
         return None  # OpenAI has no local fallback
 
     from langchain_ollama import ChatOllama
@@ -110,16 +102,15 @@ def get_fallback_chat_model(temperature: float = 0.2, max_tokens: int = 300):
 
 def llm_info() -> dict:
     """Provider summary for /health — never leaks the API key itself."""
-    provider = settings.llm_provider
-
-    if provider == "groq":
+    if settings.llm_provider == "groq":
         return {
             "provider": "groq",
             "model": settings.groq_model,
-            "fallback": settings.groq_fallback_model,
+            "fallback": GROQ_FALLBACK_MODEL,
+            "base_url": GROQ_BASE_URL,
             "key_configured": bool(settings.groq_api_key),
         }
-    if provider == "openai":
+    if settings.llm_provider == "openai":
         return {
             "provider": "openai",
             "model": settings.openai_model,

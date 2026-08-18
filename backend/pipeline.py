@@ -211,16 +211,28 @@ def route(question: str, memory: SessionMemory) -> RoutedQuestion:
         and tt.detect_day(question)
         and len(question.split()) <= 6
     )
+    followup_intent = None
     if is_bare_followup:
         if memory.last_intent == "teacher" and memory.last_teacher:
             teacher = memory.last_teacher
+            followup_intent = "teacher"
         elif memory.last_intent == "room" and memory.last_room:
             room = memory.last_room
+            followup_intent = "room"
         elif memory.last_intent == "timetable" and memory.last_class:
             cls = memory.last_class
+            followup_intent = "timetable"
 
     base = dict(cls=cls, teacher=teacher, room=room,
                 slot_filter=slot_filter, time_label=time_label)
+
+    # A bare follow-up that resolved an entity from memory ("and tomorrow?",
+    # "what about Friday?") is answered with the SAME intent as the previous
+    # turn. Returning here matters: these sentences carry no keywords of their
+    # own, so they used to fall through every rule below and end up on the
+    # "general" LLM path, which replied with small-talk instead of a schedule.
+    if followup_intent:
+        return RoutedQuestion(followup_intent, question, **base)
 
     # Guard against fuzzy teacher false-positives:
     # "What are BCS-1 classes on Monday?" must stay a timetable question even

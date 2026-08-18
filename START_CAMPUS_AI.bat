@@ -2,26 +2,23 @@
 REM ============================================================================
 REM  Campus AI - one-click launcher for Windows
 REM
-REM  Starts everything a demo needs, in this order:
-REM     1. backend      FastAPI + RAG            http://localhost:8000
-REM     2. tt server    timetable PDF upload     http://localhost:3000
-REM     3. app          Expo web                 http://localhost:8081
+REM     backend    FastAPI + RAG            http://localhost:8000
+REM     app        Expo web                 http://localhost:19006
+REM     uploads    timetable PDF server     http://localhost:3000
 REM
-REM  Robustness (why this rewrite exists):
-REM     * finds Python via the py launcher, PATH, or an existing venv
-REM     * installs backend deps into backend\.venv - never pollutes system pip
-REM     * creates backend\.env from .env.example on first run
-REM     * verifies Node + npm before touching the app
-REM     * detects ports already in use instead of failing silently later
-REM     * waits for each service to answer before opening the browser
-REM     * every failure prints what to do next and keeps the window open
+REM  Robustness:
+REM     * finds Python via  py -3.12  ->  py  ->  python
+REM     * verifies Node.js and npm before touching the app
+REM     * installs backend + frontend dependencies on the FIRST RUN ONLY
+REM     * starts each service in its own window so logs stay readable
+REM     * every failure explains the fix and keeps the window open
 REM
-REM  Usage:  START_CAMPUS_AI.bat            normal start (Expo web in browser)
-REM          START_CAMPUS_AI.bat /expogo    phone mode: QR code for Expo Go
-REM          START_CAMPUS_AI.bat /firewall  also allow ports 8000/3000 through
-REM                                         Windows Firewall (needs admin)
-REM          START_CAMPUS_AI.bat /reinstall force dependency reinstall
-REM          START_CAMPUS_AI.bat /nobrowser do not open the browser
+REM  Usage:  START_CAMPUS_AI.bat             normal start (browser)
+REM          START_CAMPUS_AI.bat /expogo     phone mode: QR code for Expo Go
+REM          START_CAMPUS_AI.bat /firewall   allow ports through Windows
+REM                                          Firewall (run as administrator)
+REM          START_CAMPUS_AI.bat /reinstall  force dependency reinstall
+REM          START_CAMPUS_AI.bat /nobrowser  do not open the browser
 REM ============================================================================
 setlocal EnableExtensions EnableDelayedExpansion
 title Campus AI Launcher
@@ -30,9 +27,7 @@ cd /d "%~dp0"
 set "ROOT=%CD%"
 set "BACKEND_PORT=8000"
 set "TT_PORT=3000"
-set "APP_PORT=8081"
-set "VENV=%ROOT%\backend\.venv"
-set "VENV_PY=%VENV%\Scripts\python.exe"
+set "APP_PORT=19006"
 set "REINSTALL=0"
 set "OPENBROWSER=1"
 set "EXPOGO=0"
@@ -59,32 +54,28 @@ echo  ============================================
 echo.
 
 REM ---------------------------------------------------------------- 1. Python
-echo  [1/6] Looking for Python 3...
+echo  [1/5] Looking for Python 3...
 set "PY="
-if exist "%VENV_PY%" set "PY="%VENV_PY%""
-if not defined PY (
-    py -3 --version >nul 2>&1 && set "PY=py -3"
-)
-if not defined PY (
-    python --version >nul 2>&1 && set "PY=python"
-)
+py -3.12 --version >nul 2>&1 && set "PY=py -3.12"
+if not defined PY py --version >nul 2>&1 && set "PY=py"
+if not defined PY python --version >nul 2>&1 && set "PY=python"
 if not defined PY (
     echo.
     echo  ERROR: Python 3 was not found.
-    echo         Install Python 3.10 or newer from https://www.python.org/downloads/
+    echo         Install Python 3.10+ from https://www.python.org/downloads/
     echo         IMPORTANT: tick "Add python.exe to PATH" during setup, then
     echo         close this window and run START_CAMPUS_AI.bat again.
     goto fail
 )
-for /f "tokens=*" %%v in ('%PY% --version 2^>^&1') do echo        found %%v
+for /f "tokens=*" %%v in ('%PY% --version 2^>^&1') do echo        using %PY%  (%%v)
 
 REM ------------------------------------------------------- 2. Node.js and npm
-echo  [2/6] Looking for Node.js...
+echo  [2/5] Looking for Node.js...
 where node >nul 2>&1
 if errorlevel 1 (
     echo.
     echo  ERROR: Node.js was not found.
-    echo         Install the LTS build from https://nodejs.org/ then re-run this file.
+    echo         Install the LTS build from https://nodejs.org/ and re-run this file.
     goto fail
 )
 where npm >nul 2>&1
@@ -96,87 +87,63 @@ if errorlevel 1 (
 )
 for /f "tokens=*" %%v in ('node --version 2^>^&1') do echo        found Node %%v
 
-REM ------------------------------------------------- 3. Backend venv and deps
-echo  [3/6] Preparing the backend virtual environment...
-if "%REINSTALL%"=="1" if exist "%VENV%" (
-    echo        /reinstall - removing the old venv
-    rmdir /s /q "%VENV%"
+REM ------------------------------------------------- 3. Dependencies (once)
+echo  [3/5] Checking dependencies...
+if "%REINSTALL%"=="1" (
+    if exist "%ROOT%\backend\.deps_installed"     del /q "%ROOT%\backend\.deps_installed"
+    if exist "%ROOT%\Frontend\node_modules"        rmdir /s /q "%ROOT%\Frontend\node_modules"
+    if exist "%ROOT%\Frontend\server\node_modules" rmdir /s /q "%ROOT%\Frontend\server\node_modules"
 )
-if not exist "%VENV_PY%" (
-    echo        creating backend\.venv  ^(first run only^)
-    %PY% -m venv "%VENV%"
+
+if not exist "%ROOT%\backend\.deps_installed" (
+    echo        installing backend packages  ^(first run only, a few minutes^)
+    %PY% -m pip install --upgrade pip --quiet --disable-pip-version-check
+    %PY% -m pip install -r "%ROOT%\backend\requirements.txt" --quiet --disable-pip-version-check
     if errorlevel 1 (
         echo.
-        echo  ERROR: could not create the virtual environment.
-        echo         Try:  %PY% -m pip install --upgrade virtualenv
-        goto fail
-    )
-)
-if not exist "%VENV%\.deps_ok" (
-    echo        installing backend dependencies  ^(a few minutes on first run^)
-    "%VENV_PY%" -m pip install --upgrade pip --quiet --disable-pip-version-check
-    "%VENV_PY%" -m pip install -r "%ROOT%\backend\requirements.txt" --quiet --disable-pip-version-check
-    if errorlevel 1 (
-        echo.
-        echo  ERROR: installing backend dependencies failed.
+        echo  ERROR: installing backend packages failed.
         echo         Check your internet connection, then run:
-        echo             "%VENV_PY%" -m pip install -r "%ROOT%\backend\requirements.txt"
+        echo             %PY% -m pip install -r backend\requirements.txt
         goto fail
     )
-    echo ok> "%VENV%\.deps_ok"
+    echo ok> "%ROOT%\backend\.deps_installed"
 ) else (
-    echo        backend dependencies OK
+    echo        backend packages OK
 )
 
 if not exist "%ROOT%\backend\.env" (
     if exist "%ROOT%\backend\.env.example" (
         copy /y "%ROOT%\backend\.env.example" "%ROOT%\backend\.env" >nul
-        echo        created backend\.env - add GROQ_API_KEY to enable the AI chat
+        echo        created backend\.env - add GROQ_API_KEY there for free AI chat
     )
 )
 
-REM --------------------------------------------------------- 4. Node packages
-echo  [4/6] Preparing the app packages...
-if "%REINSTALL%"=="1" (
-    if exist "%ROOT%\Frontend\node_modules"        rmdir /s /q "%ROOT%\Frontend\node_modules"
-    if exist "%ROOT%\Frontend\server\node_modules" rmdir /s /q "%ROOT%\Frontend\server\node_modules"
-)
 if not exist "%ROOT%\Frontend\node_modules" (
-    echo        installing app dependencies  ^(first run only, ~2 min^)
+    echo        installing app packages  ^(first run only, ~2 min^)
     pushd "%ROOT%\Frontend"
     call npm install --legacy-peer-deps --no-audit --no-fund
-    if errorlevel 1 (
-        popd
-        echo.
-        echo  ERROR: npm install failed in Frontend.
-        goto fail
-    )
+    if errorlevel 1 ( popd & echo. & echo  ERROR: npm install failed in Frontend. & goto fail )
     popd
 ) else (
-    echo        app dependencies OK
+    echo        app packages OK
 )
+
 if not exist "%ROOT%\Frontend\server\node_modules" (
-    echo        installing upload-server dependencies
+    echo        installing upload-server packages
     pushd "%ROOT%\Frontend\server"
     call npm install --no-audit --no-fund
-    if errorlevel 1 (
-        popd
-        echo.
-        echo  ERROR: npm install failed in Frontend\server.
-        goto fail
-    )
+    if errorlevel 1 ( popd & echo. & echo  ERROR: npm install failed in Frontend\server. & goto fail )
     popd
 ) else (
-    echo        upload-server dependencies OK
+    echo        upload-server packages OK
 )
 
-REM ------------------------------------------------------------ 5. Free ports
-echo  [5/6] Checking ports %BACKEND_PORT%, %TT_PORT%, %APP_PORT%...
+REM ------------------------------------------------------- 4. Ports/firewall
+echo  [4/5] Checking ports %BACKEND_PORT%, %TT_PORT%, %APP_PORT%...
 call :check_port %BACKEND_PORT% "Campus AI backend"
 call :check_port %TT_PORT%      "timetable upload server"
-call :check_port %APP_PORT%     "Expo web app"
+call :check_port %APP_PORT%     "Expo app"
 
-REM ------------------------------------------------- 5b. LAN IP + firewall
 set "LAN_IP="
 for /f "usebackq tokens=*" %%I in (`powershell -NoProfile -Command "(Get-NetIPConfiguration | Where-Object { $_.IPv4DefaultGateway -and $_.NetAdapter.Status -eq 'Up' } | Select-Object -First 1 -ExpandProperty IPv4Address).IPAddress" 2^>nul`) do set "LAN_IP=%%I"
 if not defined LAN_IP set "LAN_IP=127.0.0.1"
@@ -184,22 +151,20 @@ if not defined LAN_IP set "LAN_IP=127.0.0.1"
 if "%FIREWALL%"=="1" (
     net session >nul 2>&1
     if errorlevel 1 (
-        echo        NOTE: /firewall needs an elevated prompt - right-click this file
-        echo              and choose "Run as administrator" to add the rules.
+        echo        NOTE: /firewall needs elevation - right-click this file and
+        echo              choose "Run as administrator" to add the rules.
     ) else (
-        netsh advfirewall firewall delete rule name="Campus AI backend" >nul 2>&1
-        netsh advfirewall firewall delete rule name="Campus AI upload server" >nul 2>&1
-        netsh advfirewall firewall delete rule name="Campus AI Metro" >nul 2>&1
-        netsh advfirewall firewall add rule name="Campus AI backend" dir=in action=allow protocol=TCP localport=%BACKEND_PORT% >nul
-        netsh advfirewall firewall add rule name="Campus AI upload server" dir=in action=allow protocol=TCP localport=%TT_PORT% >nul
-        netsh advfirewall firewall add rule name="Campus AI Metro" dir=in action=allow protocol=TCP localport=%APP_PORT% >nul
-        echo        firewall rules added for ports %BACKEND_PORT%, %TT_PORT%, %APP_PORT%
+        for %%P in (%BACKEND_PORT% %TT_PORT% %APP_PORT%) do (
+            netsh advfirewall firewall delete rule name="Campus AI %%P" >nul 2>&1
+            netsh advfirewall firewall add rule name="Campus AI %%P" dir=in action=allow protocol=TCP localport=%%P >nul
+        )
+        echo        firewall rules added for %BACKEND_PORT%, %TT_PORT%, %APP_PORT%
     )
 )
 
-REM --------------------------------------------------------- 6. Start services
-echo  [6/6] Starting services...
-start "Campus AI Backend" cmd /k "cd /d "%ROOT%\backend" && "%VENV_PY%" -m uvicorn API:app --host 0.0.0.0 --port %BACKEND_PORT%"
+REM --------------------------------------------------------- 5. Start services
+echo  [5/5] Starting services...
+start "Campus AI Backend" cmd /k "cd /d "%ROOT%\backend" && %PY% -m uvicorn API:app --host 0.0.0.0 --port %BACKEND_PORT%"
 start "Campus AI Upload Server" cmd /k "cd /d "%ROOT%\Frontend\server" && node index.js"
 if "%EXPOGO%"=="1" (
     set "OPENBROWSER=0"
@@ -231,15 +196,12 @@ if "%EXPOGO%"=="1" (
     echo      1. Install "Expo Go" from the Play Store / App Store
     echo      2. Put the phone on the SAME Wi-Fi as this PC
     echo      3. Scan the QR code in the "Campus AI App" window
-    echo         ^(Android: scan in Expo Go   iPhone: scan with the Camera app^)
     echo.
     echo      This PC on the network:  %LAN_IP%
-    echo      Phone will call backend: http://%LAN_IP%:%BACKEND_PORT%
-    echo      Phone will call uploads: http://%LAN_IP%:%TT_PORT%
+    echo      Phone calls backend:     http://%LAN_IP%:%BACKEND_PORT%
+    echo      Phone calls uploads:     http://%LAN_IP%:%TT_PORT%
     echo.
-    echo      If the phone shows "cannot reach the backend", Windows Firewall
-    echo      is blocking it - close this, right-click START_CAMPUS_AI.bat,
-    echo      "Run as administrator", and pass /expogo /firewall
+    echo      Phone cannot connect? Re-run as administrator with /expogo /firewall
 ) else (
     echo    App        http://localhost:%APP_PORT%
     echo    Backend    http://localhost:%BACKEND_PORT%/health
@@ -258,12 +220,8 @@ exit /b 0
 REM ---------------------------------------------------------------- functions
 :check_port
 setlocal
-set "PORT=%~1"
-set "LABEL=%~2"
-netstat -ano | findstr /r /c:":%PORT% .*LISTENING" >nul 2>&1
-if not errorlevel 1 (
-    echo        NOTE: port %PORT% is already in use - assuming %LABEL% is already running.
-)
+netstat -ano | findstr /r /c:":%~1 .*LISTENING" >nul 2>&1
+if not errorlevel 1 echo        NOTE: port %~1 already in use - assuming %~2 is already running.
 endlocal
 exit /b 0
 

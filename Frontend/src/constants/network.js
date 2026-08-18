@@ -1,46 +1,45 @@
 /**
  * Where the app finds its backends.
  *
- * The problem this fixes
- * ─────────────────────
- * The app used to build absolute URLs like `http://<host>:8000` from the
- * browser. That breaks everywhere except a plain localhost laptop:
- *   • hosted/cloud previews expose ONE origin, not one port per service,
- *   • https pages cannot call http://… (mixed content is blocked),
- *   • the browser is not always on the same machine as the servers, so
- *     "localhost" points at the wrong computer.
+ * getServerUrl(port, envOverrideName) resolves in this order:
  *
- * The fix: on **web** the app talks to its own origin under `/api/*` and the
- * Metro dev server proxies those paths to the real services
- * (see Frontend/metro.config.js):
+ *   1. Explicit env override            → EXPO_PUBLIC_AI_SERVER_URL etc.
+ *   2. Web, port-prefixed proxy host    → "8081-abc.host.app" becomes
+ *      (https only)                       "https://8000-abc.host.app"
+ *   3. Web, any other PUBLIC domain     → '' (same-origin, relative paths)
+ *   4. localhost / LAN (incl. native)   → http://<host>:<port>
  *
- *      /api/ai/…  ─►  http://127.0.0.1:8000   (FastAPI backend)
- *      /api/tt/…  ─►  http://127.0.0.1:3000   (timetable upload server)
+ * Rule 3 matters because a hosted app is served over https from a single
+ * origin: calling http://localhost:8000 from there hits the *visitor's*
+ * machine and is blocked as mixed content. Relative URLs let whatever serves
+ * the app proxy the API instead.
  *
- * On **native** (Expo Go / device builds) there is no same-origin concept, so
- * we derive the LAN host from the Metro script URL and use the real ports.
- * An explicit env override always wins on both platforms.
+ * On native (Expo Go / device builds) there is no origin, so rule 4 applies
+ * with the LAN host taken from the Metro connection — a phone on the same
+ * Wi-Fi reaches the PC automatically.
  */
 import { NativeModules, Platform } from 'react-native';
 
 const DEFAULT_HOST = '127.0.0.1';
-
-export const API_PROXY_PREFIX = {
-  ai: '/api/ai',
-  timetable: '/api/tt',
-};
 
 export const SERVICE_PORTS = {
   ai: 8000,
   timetable: 3000,
 };
 
-// Hosts that mean "Metro is reachable, but the PC's LAN IP is not this".
-// With `expo start --tunnel` the bundle comes from an ngrok-style domain, so
-// http://<that host>:8000 would never reach the laptop running the backend.
+// Hosts that are the developer's own machine or a private LAN.
+const LOCAL_HOST_RE = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|.*\.local)$/i;
+const LAN_IP_RE = /^(192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})$/;
+
+// Metro tunnels: the bundle host is remote, so it is not the PC's address.
 const TUNNEL_HOST_RE = /\.(exp\.direct|ngrok\.io|ngrok-free\.app|trycloudflare\.com)$/i;
 
-export const isTunnelHost = (host = getDevHost()) => TUNNEL_HOST_RE.test(String(host || ''));
+export function isPrivateHost(host) {
+  const h = String(host || '').trim();
+  return LOCAL_HOST_RE.test(h) || LAN_IP_RE.test(h);
+}
+
+export const isTunnelHost = (host) => TUNNEL_HOST_RE.test(String(host || ''));
 
 function cleanHost(value) {
   if (!value || typeof value !== 'string') return null;
@@ -56,7 +55,6 @@ function getEnv(name) {
 function getHostFromMetro() {
   const scriptURL = NativeModules?.SourceCode?.scriptURL;
   if (!scriptURL || typeof scriptURL !== 'string') return null;
-
   const match = scriptURL.match(/^[a-zA-Z][a-zA-Z\d+\-.]*:\/\/([^/:?]+)/);
   return cleanHost(match?.[1]);
 }
@@ -66,9 +64,11 @@ function getHostFromWeb() {
   return cleanHost(window.location.hostname);
 }
 
+export const isWeb = () => Platform.OS === 'web' && typeof window !== 'undefined';
+
 export function getDevHost() {
   // An explicit override wins: use it when the servers run on another machine,
-  // or when Metro is tunnelled and can't tell us the PC's LAN address.
+  // or when Metro is tunnelled and cannot reveal the PC's LAN address.
   return (
     cleanHost(getEnv('EXPO_PUBLIC_API_HOST')) ||
     getHostFromMetro() ||
@@ -77,44 +77,51 @@ export function getDevHost() {
   );
 }
 
-export const isWeb = () => Platform.OS === 'web' && typeof window !== 'undefined';
-
 /**
- * Base URL for a service.
- * @param {'ai'|'timetable'} service
- * @param {string} envOverrideName  EXPO_PUBLIC_… variable that wins if set
+ * Base URL for a backend service.
+ * @param {number} port            8000 (AI) or 3000 (timetable server)
+ * @param {string} envOverrideName EXPO_PUBLIC_… variable that wins if set
+ * @returns {string} absolute URL, or '' meaning "same origin, use relative paths"
  */
-export function getServiceUrl(service, envOverrideName) {
+export function getServerUrl(port, envOverrideName) {
+  // 1 ── explicit override
   const override = getEnv(envOverrideName);
   if (override) return override.replace(/\/$/, '');
 
-  // Web → same-origin proxy path (works on localhost, LAN, and https previews)
   if (isWeb()) {
-    if (getEnv('EXPO_PUBLIC_DISABLE_PROXY') === '1') {
-      const { protocol, hostname } = window.location;
-      return `${protocol}//${hostname}:${SERVICE_PORTS[service]}`;
+    const { hostname, protocol } = window.location;
+
+    // 2 ── port-prefixed preview hosts: swap the port prefix
+    const prefixed = hostname.match(/^(\d+)-(.+)$/);
+    if (prefixed && protocol === 'https:') {
+      return `https://${port}-${prefixed[2]}`;
     }
-    return API_PROXY_PREFIX[service];
+
+    // 3 ── any other public domain: same origin, relative paths
+    if (!isPrivateHost(hostname)) return '';
+
+    // 4 ── localhost / LAN in the browser
+    return `${protocol}//${hostname}:${port}`;
   }
 
-  // Native (Expo Go / device build) → LAN host of the PC + the real port.
-  // getDevHost() reads the Metro script URL, so scanning the QR code from a
-  // phone on the same Wi-Fi just works with no configuration.
-  return `http://${getDevHost()}:${SERVICE_PORTS[service]}`;
+  // 4 ── native (Expo Go / device): LAN host from Metro + the real port
+  return `http://${getDevHost()}:${port}`;
 }
 
-/** Legacy helper kept so older imports keep working. */
-export function getServerUrl(port, envOverrideName) {
-  const service = port === SERVICE_PORTS.timetable ? 'timetable' : 'ai';
-  return getServiceUrl(service, envOverrideName);
-}
+export const getAiServerUrl = () => getServerUrl(SERVICE_PORTS.ai, 'EXPO_PUBLIC_AI_SERVER_URL');
+export const getTimetableServerUrl = () => getServerUrl(SERVICE_PORTS.timetable, 'EXPO_PUBLIC_TIMETABLE_SERVER_URL');
 
-export const getAiServerUrl = () => getServiceUrl('ai', 'EXPO_PUBLIC_AI_SERVER_URL');
-export const getTimetableServerUrl = () => getServiceUrl('timetable', 'EXPO_PUBLIC_TIMETABLE_SERVER_URL');
+/** Human-readable target, for error messages and the Service Status tool. */
+export function describeServerUrl(service) {
+  const url = service === 'timetable' ? getTimetableServerUrl() : getAiServerUrl();
+  if (!url && isWeb()) return `${window.location.origin} (same origin)`;
+  if (url.startsWith('/') && isWeb()) return `${window.location.origin}${url}`;
+  return url || '(same origin)';
+}
 
 /**
- * Why a phone might not reach the servers — used by the Service Status tool
- * and the upload error message. Returns null when everything looks fine.
+ * Why a phone might not reach the servers — shown by the Service Status tool
+ * and in upload errors. Returns null when the setup looks fine.
  */
 export function getConnectionHint() {
   if (isWeb()) return null;
@@ -129,11 +136,4 @@ export function getConnectionHint() {
       + 'phone itself — set EXPO_PUBLIC_API_HOST to your PC\'s LAN IP in Frontend/.env.';
   }
   return null;
-}
-
-/** Human-readable target, for error messages and the status tool. */
-export function describeServerUrl(service) {
-  const url = service === 'timetable' ? getTimetableServerUrl() : getAiServerUrl();
-  if (url.startsWith('/') && isWeb()) return `${window.location.origin}${url}`;
-  return url;
 }

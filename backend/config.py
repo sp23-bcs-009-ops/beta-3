@@ -39,10 +39,9 @@ class Settings:
     #   LLM_PROVIDER=ollama                           (fully local)
     llm_provider: str = _env("LLM_PROVIDER", "ollama").lower()   # "groq" | "openai" | "ollama"
 
-    # Groq (OpenAI-compatible, very fast inference)
+    # Groq — free cloud AI, OpenAI-compatible API (see llm.py)
     groq_api_key: str = _env("GROQ_API_KEY")
     groq_model: str = _env("GROQ_MODEL", "llama-3.3-70b-versatile")
-    groq_fallback_model: str = _env("GROQ_FALLBACK_MODEL", "llama-3.1-8b-instant")
 
     openai_model: str = _env("OPENAI_MODEL", "gpt-4o-mini")
     openai_api_key: str = _env("OPENAI_API_KEY")
@@ -77,12 +76,16 @@ class Settings:
 
 settings = Settings()
 
-# Auto-select a cloud provider when a key is present but LLM_PROVIDER was left
-# at its default. Groq wins over OpenAI because it is the free/fast default
-# used for demos; an explicit LLM_PROVIDER always takes priority.
+# When LLM_PROVIDER is not set, pick a provider from the keys that exist:
+#   GROQ_API_KEY   → "groq"    (free tier, nothing else to configure)
+#   OPENAI_API_KEY → "openai"
+#   neither        → "ollama"  (local default)
+# An explicit LLM_PROVIDER always wins.
 if _env("LLM_PROVIDER", "") == "":
     if settings.groq_api_key:
         settings.llm_provider = "groq"
     elif settings.openai_api_key:
         settings.llm_provider = "openai"
+    else:
+        settings.llm_provider = "ollama"
 

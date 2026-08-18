@@ -28,9 +28,9 @@ function load({ platform, scriptURL, location, env = {} }) {
     .replace(/export function /g, 'function ')
     .replace(/export \{[^}]*\};?/g, '');
   const build = new Function('NativeModules','Platform','module', transformed + `
-    return { getServiceUrl, getDevHost, getConnectionHint, isTunnelHost, describeServerUrl,
-             getAiServerUrl: () => getServiceUrl('ai','EXPO_PUBLIC_AI_SERVER_URL'),
-             getTimetableServerUrl: () => getServiceUrl('timetable','EXPO_PUBLIC_TIMETABLE_SERVER_URL') };`);
+    return { getServerUrl, getDevHost, getConnectionHint, isTunnelHost, describeServerUrl,
+             getAiServerUrl: () => getServerUrl(8000,'EXPO_PUBLIC_AI_SERVER_URL'),
+             getTimetableServerUrl: () => getServerUrl(3000,'EXPO_PUBLIC_TIMETABLE_SERVER_URL') };`);
 
   // The module reads window/process at call time, so keep the stubs installed
   // for the returned helpers and restore the real globals afterwards.
@@ -57,16 +57,22 @@ const cases = [
   ['Expo tunnel, no env',    { platform:'android', scriptURL:'https://abc-xyz.exp.direct/node_modules/expo/AppEntry.bundle' }],
   ['Expo tunnel + env host', { platform:'android', scriptURL:'https://abc-xyz.exp.direct/x.bundle', env:{ EXPO_PUBLIC_API_HOST:'192.168.1.12' } }],
   ['Web localhost',          { platform:'web',     location:{ hostname:'localhost', protocol:'http:', origin:'http://localhost:8081' } }],
-  ['Web https preview',      { platform:'web',     location:{ hostname:'8081-abc.e2b.app', protocol:'https:', origin:'https://8081-abc.e2b.app' } }],
+  ['Web LAN IP',             { platform:'web',     location:{ hostname:'192.168.1.12', protocol:'http:', origin:'http://192.168.1.12:8081' } }],
+  ['Web port-prefixed https',{ platform:'web',     location:{ hostname:'8081-abc.e2b.app', protocol:'https:', origin:'https://8081-abc.e2b.app' } }],
+  ['Web public domain',      { platform:'web',     location:{ hostname:'campusai.example.edu', protocol:'https:', origin:'https://campusai.example.edu' } }],
+  ['Env override wins',      { platform:'web',     location:{ hostname:'campusai.example.edu', protocol:'https:', origin:'https://campusai.example.edu' }, env:{ EXPO_PUBLIC_AI_SERVER_URL:'https://api.example.edu' } }],
 ];
 
 const expected = [
-  (n) => n.getAiServerUrl() === 'http://192.168.1.12:8000',
-  (n) => n.getAiServerUrl() === 'http://192.168.0.44:8000',
-  (n) => n.getConnectionHint() !== null,             // tunnel must warn
-  (n) => n.getAiServerUrl() === 'http://192.168.1.12:8000',
-  (n) => n.getAiServerUrl() === '/api/ai',           // web = same-origin proxy
-  (n) => n.getAiServerUrl() === '/api/ai',
+  (n) => n.getAiServerUrl() === 'http://192.168.1.12:8000',        // Expo Go: PC LAN IP
+  (n) => n.getAiServerUrl() === 'http://192.168.0.44:8000',        // iOS device
+  (n) => n.getConnectionHint() !== null,                           // tunnel must warn
+  (n) => n.getAiServerUrl() === 'http://192.168.1.12:8000',        // tunnel + env host
+  (n) => n.getAiServerUrl() === 'http://localhost:8000',           // web localhost
+  (n) => n.getAiServerUrl() === 'http://192.168.1.12:8000',        // web on LAN
+  (n) => n.getAiServerUrl() === 'https://8000-abc.e2b.app',        // port-prefix swap
+  (n) => n.getAiServerUrl() === '',                                // public domain = same origin
+  (n) => n.getAiServerUrl() === 'https://api.example.edu',         // env override wins
 ];
 
 let failures = 0;

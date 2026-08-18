@@ -11,6 +11,14 @@ import { InfoRow } from '../components/ui';
 import DobPicker from '../components/ui/DobPicker';
 import ToolsSection from '../components/tools/ToolsSection';
 
+// Official university links, opened in the phone's browser.
+const CAMPUS_TOOLS = [
+  { icon: '🎓', label: 'Student Portal',  sub: 'Grades, attendance, fee challans', url: 'https://atk-cms.comsats.edu.pk/' },
+  { icon: '🏛️', label: 'COMSATS Website', sub: 'News, admissions, departments',    url: 'https://www.comsats.edu.pk/' },
+  { icon: '✉️', label: 'Student Email',   sub: 'Outlook webmail',                  url: 'https://outlook.office.com/' },
+  { icon: '💻', label: 'CUOnline',        sub: 'LMS, assignments, quizzes',        url: 'https://cuonline.comsats.edu.pk/' },
+];
+
 export default function ProfileScreen({
   user, onUpdate, onLogout, dark, subjectsList = [],
   ttMeta = null, onTTUploaded,
@@ -277,15 +285,25 @@ export default function ProfileScreen({
           onTTUploaded={onTTUploaded}
         />
 
-        {/* Quick links */}
-        <View style={[styles.card, { backgroundColor: cardBg, borderColor: bdr }]}>
-          <Text style={[styles.cardTitle, { color: tp, marginBottom: 4 }]}>Quick Links</Text>
-          <InfoRow label="Student Portal" dark={dark}>
-            <TouchableOpacity onPress={() => Linking.openURL('https://atk-cms.comsats.edu.pk/')}
-              style={[styles.editBtn, { alignSelf: 'flex-start', marginTop: 4, flexDirection: 'row', gap: 6 }]}>
-              <Text style={{ color: '#fff', fontSize: 12, fontWeight: '700' }}>Open Portal 🔗</Text>
+        {/* Campus Tools — everything that used to live on the Internal tab */}
+        <View style={[styles.card, { backgroundColor: cardBg, borderColor: bdr, paddingBottom: 6 }]}>
+          <Text style={[styles.cardTitle, { color: tp, marginBottom: 8 }]}>Campus Tools</Text>
+          {CAMPUS_TOOLS.map((tool, i) => (
+            <TouchableOpacity
+              key={tool.url}
+              onPress={() => Linking.openURL(tool.url)}
+              activeOpacity={0.7}
+              style={[styles.toolRow, { borderTopWidth: i === 0 ? 0 : 1, borderTopColor: bdr }]}>
+              <View style={[styles.toolIcon, { backgroundColor: dark ? '#2A1C6B' : '#EDE9FF' }]}>
+                <Text style={{ fontSize: 17 }}>{tool.icon}</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 13, fontWeight: '700', color: tp }}>{tool.label}</Text>
+                <Text style={{ fontSize: 10, color: ts, marginTop: 1 }}>{tool.sub}</Text>
+              </View>
+              <Text style={{ fontSize: 18, color: muted }}>›</Text>
             </TouchableOpacity>
-          </InfoRow>
+          ))}
         </View>
 
         {/* Sign out */}
@@ -313,6 +331,8 @@ const styles = StyleSheet.create({
   cardHeader:  { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
   cardTitle:   { fontSize: 13, fontWeight: '700' },
   editBtn:     { backgroundColor: C.purple, borderRadius: 10, paddingHorizontal: 13, paddingVertical: 5 },
+  toolRow:     { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11 },
+  toolIcon:    { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   signOutBtn:  { margin: 14, marginTop: 18, padding: 13, borderRadius: 14, borderWidth: 2, alignItems: 'center' },
   signOutText: { color: '#EF4444', fontSize: 14, fontWeight: '700' },
 });

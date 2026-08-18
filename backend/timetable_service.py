@@ -601,6 +601,9 @@ _OFF_TOPIC_KEYWORDS = [
     "movie", "song", "music", "game", "sport", "cricket", "football",
     "weather", "news", "politics", "religion", "cook", "recipe",
     "joke", "story", "write a poem", "translate",
+    # General knowledge the 1000-question sweep caught leaking through
+    "president", "prime minister", "empire", "planet", "country",
+    "who won", "who is the", "capital", "java", "exception", "null pointer",
 ]
 
 # Greetings that are always allowed
@@ -610,28 +613,89 @@ _GREETINGS = [
     "assalam", "salam", "bye", "goodbye",
 ]
 
+# Matched on WORD BOUNDARIES. A plain substring test made "hi" fire inside
+# "history", "chicken" and "this", which whitelisted off-topic questions as
+# greetings and let them through to the timetable handler.
+_GREETING_RE = re.compile(
+    r"\b(" + "|".join(re.escape(g) for g in _GREETINGS) + r")\b", re.IGNORECASE
+)
+
+
+def is_greeting(text: str) -> bool:
+    """True when the sentence contains a greeting as a whole word."""
+    return bool(_GREETING_RE.search(str(text or "")))
+
+# Off-topic keywords that double as real COMSATS subject names. These only make
+# a sentence off-topic when nothing schedule-related is mentioned, so
+# "when is my math class?" stays on-topic while "explain photosynthesis" does not.
+_OFF_TOPIC_SOFT_KEYWORDS = {
+    "history", "geography", "physics", "chemistry", "biology", "math",
+    "code", "python", "javascript", "html", "css", "programming",
+    "algorithm", "bug", "error", "function", "variable", "game", "explain",
+    "who is the", "java", "exception", "null pointer", "country",
+}
+
+# Words that prove a sentence is about university scheduling, even when it also
+# contains a soft off-topic keyword. Used by is_off_topic() so subject names are
+# never mistaken for general knowledge.
+_SCHEDULE_SIGNAL_WORDS = [
+    "timetable", "time table", "schedule", "class", "classes", "lecture",
+    "lectures", "lab", "labs", "period", "slot", "room", "venue", "semester",
+    "free", "busy", "available", "availability", "teaches", "teacher",
+    "professor", "sir", "maam", "madam", "today", "tomorrow", "yesterday",
+    "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
+    "mon", "tue", "wed", "thu", "fri", "sat",
+]
+
+
+def _has_schedule_signal(t: str) -> bool:
+    """True when the lowered sentence mentions anything schedule-related."""
+    return any(re.search(rf"\b{re.escape(w)}\b", t) for w in _SCHEDULE_SIGNAL_WORDS)
+
+
 def is_off_topic(text: str) -> bool:
     """
     Returns True if the question is clearly unrelated to the university timetable.
     Greetings are always allowed. Teacher availability & schedule questions are allowed.
+
+    Order matters: the off-topic keywords are checked BEFORE the
+    timetable_question() shortcut. That shortcut is deliberately loose (it fires
+    on words like "what"/"when"), so it used to swallow questions such as
+    "what is the capital of France" and answer them as timetable queries.
+
+    An off-topic keyword only wins when the sentence carries no university
+    entity: no class (detect_class) and no scheduling signal. That keeps real
+    questions like "when is my math class?" on-topic even though "math" is in
+    the keyword list, while "biography of Dr Khalid" stays off-topic.
     """
     t = text.lower().strip()
 
-    # Always allow greetings
-    if any(g in t for g in _GREETINGS):
+    # Always allow greetings (whole-word match, see _GREETING_RE)
+    if is_greeting(t):
         return False
 
     # Official COMSATS University questions are on-topic.
     if is_comsats_question(text):
         return False
 
+    # Off-topic keywords are checked first, but only bite without an entity.
+    hits = [kw for kw in _OFF_TOPIC_KEYWORDS if kw in t]
+    if hits:
+        # A class entity always wins: "BCS-1 timetable" is on-topic whatever
+        # else the sentence says.
+        if detect_class(text):
+            return False
+        # Hard keywords (weather, movie, biography, capital of, …) are off-topic
+        # even next to a day word - "what is the weather today" is not a
+        # timetable question.
+        if any(kw not in _OFF_TOPIC_SOFT_KEYWORDS for kw in hits):
+            return True
+        # Only soft, subject-like keywords left: a scheduling word saves them.
+        return not _has_schedule_signal(t)
+
     # If it's a timetable question or teacher query, it's on-topic
     if timetable_question(text) or is_teacher_intent(text):
         return False
-
-    # Check for off-topic keywords
-    if any(kw in t for kw in _OFF_TOPIC_KEYWORDS):
-        return True
 
     return False
 
