@@ -27,9 +27,21 @@ Useful flags: `/expogo` runs in phone mode (QR code for Expo Go),
 `--check` (shell) only verifies the setup.
 
 Requirements: **Python 3.10+** and **Node.js 18+** on PATH.
-For AI chat answers, paste a free [Groq](https://console.groq.com/keys) key into
-`backend/.env` (`GROQ_API_KEY=…`). OpenAI and local Ollama also work —
-everything except the chat runs fine with no LLM at all.
+
+### Works with no API key
+Timetables, teacher availability, rooms, greetings and COMSATS answers (served
+from ChromaDB with source links) all work out of the box.
+
+### Free-form chat needs a key (one minute, one time)
+```bat
+SET_API_KEY.bat            :: Windows - paste your key, it validates and saves
+./set_api_key.sh           # macOS / Linux
+```
+Get a free key at [console.groq.com/keys](https://console.groq.com/keys). The
+script verifies it with Groq, then writes `backend/.env`, which is **git-ignored**
+— the key stays on your machine and is never pushed to GitHub. (That is also why
+no key ships in this repo: it is public, and a committed key would be scraped
+and revoked within minutes.)
 
 ## 📱 Run it on your phone (Expo Go)
 

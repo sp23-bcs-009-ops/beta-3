@@ -344,3 +344,29 @@ def test_small_talk_reply_is_helpful():
         assert reply, f"no canned reply for {q!r}"
     assert "Class schedules" in small_talk_reply("Hello!")
     assert small_talk_reply("What are BCS-1 classes on Monday?") is None
+
+
+def test_comsats_answers_work_without_an_llm(results):
+    """
+    COMSATS questions must answer from ChromaDB even with no API key.
+
+    Regression: handle_comsats() had a RAG fallback, but _run_chain() swallowed
+    the failure and returned an apology, so the retrieved pages were thrown
+    away and the user got "No AI model is set up" instead of real content.
+    """
+    comsats = [r for r in results if r["expected"] == COMSATS_INTENTS]
+    assert comsats, "no COMSATS cases generated"
+
+    apologies = [
+        r["q"] for r in comsats
+        if "no ai model" in str(r["answer"]).lower()
+        or "isn't configured" in str(r["answer"]).lower()
+    ]
+    assert not apologies, (
+        f"{len(apologies)}/{len(comsats)} COMSATS questions returned an apology "
+        f"instead of website content: {apologies[:5]}"
+    )
+
+    # Every answer should carry something citable or substantive.
+    thin = [r["q"] for r in comsats if len(str(r["answer"]).strip()) < 40]
+    assert not thin, f"answers too thin: {thin[:5]}"

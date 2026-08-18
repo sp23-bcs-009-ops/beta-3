@@ -130,23 +130,43 @@ def _build_chain(system_prompt: str):
     return chain
 
 
-def _run_chain(system_prompt: str, user_input: str, memory: SessionMemory) -> str:
-    """Run an LLM chain, degrading gracefully instead of raising a 500."""
+class LLMUnavailable(RuntimeError):
+    """Raised by _invoke_chain so callers can choose their own fallback."""
+
+    def __init__(self, friendly_message: str):
+        super().__init__(friendly_message)
+        self.friendly_message = friendly_message
+
+
+def _invoke_chain(system_prompt: str, user_input: str, memory: SessionMemory) -> str:
+    """Run an LLM chain, raising LLMUnavailable when the model can't answer."""
     try:
         chain = _build_chain(system_prompt)
         return chain.invoke({"input": user_input, "history": memory.messages})
     except MissingAPIKeyError as e:
         print(f"[LLM] {e}")
-        return (
-            "⚙️ The AI model isn't configured yet. An admin needs to set "
-            "GROQ_API_KEY (or OPENAI_API_KEY) in backend/.env — or set "
-            "LLM_PROVIDER=ollama to run a local model.\n\n"
-            "Timetable, teacher and room questions still work without a model."
-        )
+        raise LLMUnavailable(_no_model_message()) from e
     except Exception as e:  # network down, rate limit, model not pulled …
         print(f"[LLM] chat call failed ({type(e).__name__}): {e}")
-        return _llm_failure_message(e)
+        raise LLMUnavailable(_llm_failure_message(e)) from e
 
+
+def _run_chain(system_prompt: str, user_input: str, memory: SessionMemory) -> str:
+    """Run an LLM chain, degrading to a helpful message instead of raising."""
+    try:
+        return _invoke_chain(system_prompt, user_input, memory)
+    except LLMUnavailable as e:
+        return e.friendly_message
+
+
+
+def _no_model_message() -> str:
+    return (
+        "⚙️ No AI model is configured yet.\n\n"
+        "Run SET_API_KEY.bat (Windows) or ./set_api_key.sh and paste a free Groq "
+        "key from https://console.groq.com/keys — it takes about a minute.\n\n"
+        + CAPABILITIES
+    )
 
 
 def _llm_failure_message(exc: Exception) -> str:
@@ -345,13 +365,20 @@ def handle_comsats(rq: RoutedQuestion, memory: SessionMemory) -> Any:
     context = rag_store.build_context(hits)
     prompt = f"Question: {rq.question}\n\nOfficial COMSATS website context:\n{context}\n"
     try:
-        return _run_chain(COMSATS_PROMPT, prompt, memory)
-    except Exception:
+        return _invoke_chain(COMSATS_PROMPT, prompt, memory)
+    except LLMUnavailable:
+        # No model? Still answer: quote the retrieved COMSATS pages verbatim.
+        # (This fallback existed but was unreachable, because _run_chain
+        # swallowed the error and returned an apology instead of raising.)
         source_lines = [
-            f"- {h['title']}: {h['text'][:280]}...\n  Source: {h['url']}"
+            f"• {h['title']}\n  {h['text'][:300].strip()}…\n  Source: {h['url']}"
             for h in hits[:3]
         ]
-        return "Here is what I found in the official COMSATS website data:\n\n" + "\n".join(source_lines)
+        return (
+            "Here is what the official COMSATS website says:\n\n"
+            + "\n\n".join(source_lines)
+            + "\n\n(Summarised answers need an AI key — run SET_API_KEY.bat to enable them.)"
+        )
 
 
 def handle_teacher(rq: RoutedQuestion, memory: SessionMemory) -> Any:

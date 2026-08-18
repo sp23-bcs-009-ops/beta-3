@@ -114,7 +114,17 @@ if not exist "%ROOT%\backend\.deps_installed" (
 if not exist "%ROOT%\backend\.env" (
     if exist "%ROOT%\backend\.env.example" (
         copy /y "%ROOT%\backend\.env.example" "%ROOT%\backend\.env" >nul
-        echo        created backend\.env - add GROQ_API_KEY there for free AI chat
+        echo        created backend\.env
+    )
+)
+
+REM Tell the user how to switch the AI chat on (everything else works without it)
+findstr /r /c:"^GROQ_API_KEY=." "%ROOT%\backend\.env" >nul 2>&1
+if errorlevel 1 (
+    findstr /r /c:"^OPENAI_API_KEY=." "%ROOT%\backend\.env" >nul 2>&1
+    if errorlevel 1 (
+        echo        NOTE: no AI key set. Timetable, teachers, rooms and COMSATS
+        echo              answers work now; for free-form chat run SET_API_KEY.bat
     )
 )
 
