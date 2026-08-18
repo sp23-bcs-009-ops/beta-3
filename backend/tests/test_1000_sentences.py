@@ -310,3 +310,37 @@ def test_followups_reuse_previous_entity(results):
     assert followups, "no follow-up cases were generated"
     dropped = [r for r in followups if r["intent"] == "general"]
     assert not dropped, f"{len(dropped)}/{len(followups)} follow-ups fell through to the LLM path"
+
+
+def test_greetings_never_depend_on_the_llm(results):
+    """
+    "Hello!" must answer instantly with no API key configured.
+
+    Regression: greetings went down the LLM path, so with no key (or Ollama not
+    installed) the very first message a user sent came back as
+    "I couldn't reach the AI model just now".
+    """
+    llm_failure_markers = (
+        "couldn't reach", "isn't configured", "No AI model is set up",
+        "temporarily unavailable", "rate-limited",
+    )
+    greeted = [r for r in results if r["expected"] == GREETING_INTENTS]
+    assert greeted, "no greeting cases generated"
+
+    broken = [
+        (r["q"], str(r["answer"])[:60])
+        for r in greeted
+        if any(m.lower() in str(r["answer"]).lower() for m in llm_failure_markers)
+    ]
+    assert not broken, f"{len(broken)} greeting(s) fell through to the LLM: {broken[:5]}"
+
+
+def test_small_talk_reply_is_helpful():
+    """Greeting answers should also say what the assistant can do."""
+    from pipeline import small_talk_reply
+
+    for q in ["Hello!", "hi", "assalam o alaikum", "what can you do", "who are you"]:
+        reply = small_talk_reply(q)
+        assert reply, f"no canned reply for {q!r}"
+    assert "Class schedules" in small_talk_reply("Hello!")
+    assert small_talk_reply("What are BCS-1 classes on Monday?") is None

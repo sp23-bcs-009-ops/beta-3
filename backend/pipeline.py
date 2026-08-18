@@ -145,11 +145,55 @@ def _run_chain(system_prompt: str, user_input: str, memory: SessionMemory) -> st
         )
     except Exception as e:  # network down, rate limit, model not pulled …
         print(f"[LLM] chat call failed ({type(e).__name__}): {e}")
+        return _llm_failure_message(e)
+
+
+
+def _llm_failure_message(exc: Exception) -> str:
+    """
+    Explain the ACTUAL problem instead of a vague "try again".
+
+    The common case is not a blip: no key is set, so the provider fell back to
+    Ollama, which is not installed — "try again in a moment" would never come
+    true. Tell the user exactly which one-line fix applies.
+    """
+    text = str(exc).lower()
+    offline = any(k in text for k in (
+        "connection", "connect", "refused", "timeout", "timed out",
+        "unreachable", "name resolution", "network", "getaddrinfo",
+    ))
+
+    if settings.llm_provider == "ollama":
+        if offline:
+            return (
+                "⚙️ No AI model is set up yet, so I can't chat freely.\n\n"
+                "Quickest fix — get a free Groq key at https://console.groq.com/keys, "
+                "put GROQ_API_KEY=... in backend/.env and restart the backend.\n"
+                "Prefer local? Install Ollama and run: ollama pull llama3.2:1b\n\n"
+                + CAPABILITIES
+            )
         return (
-            "⚠️ I couldn't reach the AI model just now. Please try again in a "
-            "moment — timetable, teacher and room questions still work offline."
+            f"⚙️ The local Ollama model '{settings.ollama_model}' isn't available. "
+            f"Run: ollama pull {settings.ollama_model}\n\n" + CAPABILITIES
         )
 
+    if "401" in text or "unauthorized" in text or "invalid api key" in text:
+        return (
+            f"🔑 The {settings.llm_provider} API key was rejected. Check the key in "
+            "backend/.env and restart the backend.\n\n" + CAPABILITIES
+        )
+
+    if "429" in text or "rate limit" in text or "quota" in text:
+        return (
+            f"⏳ The {settings.llm_provider} free tier is rate-limited right now. "
+            "Wait a few seconds and ask again.\n\n" + CAPABILITIES
+        )
+
+    return (
+        f"⚠️ I couldn't reach the {settings.llm_provider} model just now "
+        "(network issue). Timetable, teacher and room questions still work.\n\n"
+        + CAPABILITIES
+    )
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -245,6 +289,12 @@ def route(question: str, memory: SessionMemory) -> RoutedQuestion:
     if teacher and cls and not explicit_teacher_signal:
         teacher = None
         base["teacher"] = None
+
+    # Greetings / "what can you do" are small talk ONLY when the sentence
+    # names no class, teacher or room — "hi, what are BCS-1 classes today?"
+    # must still reach the timetable handler.
+    if not cls and not teacher and not room and small_talk_reply(question):
+        return RoutedQuestion("general", question, **base)
 
     if is_comsats_question(question) and not cls and not room:
         return RoutedQuestion("comsats_info", question, **base)
@@ -532,7 +582,52 @@ def handle_timetable(rq: RoutedQuestion, memory: SessionMemory) -> Any:
     return f"{cls} has no classes on {display_day}{suffix}."
 
 
+# ─────────────────────────────────────────────────────────────────────────────
+# Small talk — answered locally, never via the LLM
+# ─────────────────────────────────────────────────────────────────────────────
+
+CAPABILITIES = (
+    "I can help you with:\n"
+    "• 📅 Class schedules — \"What are BCS-1 classes on Monday?\"\n"
+    "• 👨‍🏫 Teacher availability — \"Is Sir Kamran free on Friday?\"\n"
+    "• 🚪 Rooms — \"Which rooms are free right now?\"\n"
+    "• 🎓 COMSATS info — \"What programs does COMSATS offer?\""
+)
+
+_SMALL_TALK = [
+    (("assalam", "salam"), "Wa alaikum assalam! 👋 I'm Campus AI, your COMSATS timetable assistant.\n\n" + CAPABILITIES),
+    (("thank", "thanks", "shukriya"), "You're welcome! 😊 Ask me anything else about your timetable."),
+    (("bye", "goodbye", "good night"), "Goodbye! 👋 Come back any time you need your schedule."),
+    (("how are you",), "I'm doing great, thanks for asking! 😄 Ready to look up any class, teacher or room.\n\n" + CAPABILITIES),
+    (("good morning",), "Good morning! ☀️ Here to help with your classes today.\n\n" + CAPABILITIES),
+    (("good afternoon",), "Good afternoon! 👋 Need your schedule?\n\n" + CAPABILITIES),
+    (("good evening",), "Good evening! 🌙 Need your schedule?\n\n" + CAPABILITIES),
+    (("who are you", "what can you do", "help"), "I'm Campus AI 🎓 — the COMSATS Attock timetable assistant.\n\n" + CAPABILITIES),
+]
+
+
+def small_talk_reply(question: str) -> Optional[str]:
+    """
+    Canned answer for greetings and small talk.
+
+    These are the first messages every user sends, so they must work with zero
+    configuration — before that, a plain "Hello!" hit the LLM path and failed
+    with "I couldn't reach the AI model" whenever no API key was set.
+    """
+    q = question.lower().strip()
+    for triggers, reply in _SMALL_TALK:
+        if any(t in q for t in triggers):
+            return reply
+    if tt.is_greeting(q) and len(q.split()) <= 6:
+        return "Hello! 👋 I'm Campus AI, your COMSATS timetable assistant.\n\n" + CAPABILITIES
+    return None
+
+
 def handle_general(rq: RoutedQuestion, memory: SessionMemory) -> Any:
+    # Greetings and small talk never need a model.
+    canned = small_talk_reply(rq.question)
+    if canned:
+        return canned
     try:
         return _run_chain(SYSTEM_PROMPT, rq.question, memory)
     except Exception as e:
