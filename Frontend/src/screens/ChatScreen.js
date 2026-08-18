@@ -4,7 +4,7 @@ import {
   StyleSheet, KeyboardAvoidingView, Platform, ActivityIndicator
 } from 'react-native';
 import { C } from '../constants/colors';
-import { getAiServerUrl } from '../constants/network';
+import { describeServerUrl, getAiServerUrl, getConnectionHint } from '../constants/network';
 
 // ── Day order for stable sorting ──────────────────────────────────────────────
 const DAY_ORDER = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -246,7 +246,11 @@ export default function ChatScreen({ user, dark }) {
       console.error(err);
       let errorMsg = err.message;
       if (err.message.includes('Failed to fetch') || err.message.includes('Network request failed')) {
-        errorMsg = `Can't reach the Campus AI backend at ${getAiServerUrl()}. Start it first (run START_CAMPUS_AI or: cd backend && uvicorn API:app).`;
+        // describeServerUrl() is used instead of getAiServerUrl(): on a hosted
+        // origin the latter is '' by design, which printed "backend at .".
+        const hint = getConnectionHint();
+        errorMsg = `Can't reach the Campus AI backend at ${describeServerUrl('ai')}.\n`
+          + (hint || 'Start it first: run START_CAMPUS_AI, or cd backend && uvicorn API:app.');
       }
       setMessages(prev => [...prev, { role: 'error', text: `⚠️ ${errorMsg}` }]);
     } finally {

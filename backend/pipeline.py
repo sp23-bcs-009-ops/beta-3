@@ -91,8 +91,9 @@ class SessionMemory:
         self.messages.append(HumanMessage(content=question))
         text = answer if isinstance(answer, str) else "(structured timetable answer)"
         self.messages.append(AIMessage(content=text[:600]))
-        # Keep a sliding window
-        max_msgs = settings.memory_window * 2
+        # Sliding window of the last MEMORY_WINDOW messages (default 50,
+        # i.e. 25 question/answer exchanges) fed back to the LLM as history.
+        max_msgs = settings.memory_window
         if len(self.messages) > max_msgs:
             self.messages = self.messages[-max_msgs:]
 

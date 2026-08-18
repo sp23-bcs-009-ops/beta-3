@@ -37,16 +37,65 @@ ROOM_PATTERN    = re.compile(
     # Specific room codes (highest priority)
     r"CR\s*\d+|LH\s*\d+|LT\s*\d+|"
     # Lab rooms: "CS Lab 1", "CS C. Lab 2", "EE C.Lab 3", etc.
-    r"(?:CS|EE|CE|SE|AI|Maths|English|BDA)\s+(?:C\.?\s*)?Lab\s*\d+|"
+    r"(?:CS|EE|CE|SE|AI|Maths|English|BDA)\s+(?:C\.?\s*)?Lab\s*(?:\d+|\([A-Z]\))|"
     # Other named rooms
     r"EE\s*Hall|ECA\s*Lab|CS\s*DLD\s*Lab|Machine\s*Lab|EE\s*Com\s*Lab|RT\s*Lab|"
     r"Con\s*Sys\s*Lab|WorkS\s*Lab|APL"
-    r")\b",
+    # (?!\w) instead of \b: a trailing \b can never match after ")", so
+    # group-lettered labs like "EE C.Lab (G)" were invisible to the parser.
+    r")(?!\w)",
     re.IGNORECASE
 )
+# Titled teacher: "Dr. Khalid Awan", "Mr. M. Saqlain (Visiting)",
+# "Ms. Ayesha Bibi-Khan". The old pattern used [A-Z][a-zA-Z\s()]+ which could
+# not cross a full stop, so every name with an initial ("Dr. M. Yousaf Khan")
+# was silently dropped along with its class.
 TEACHER_PATTERN = re.compile(
-    r"\b(Mr\.|Ms\.|Mrs\.|Dr\.|Prof\.)\s+[A-Z][a-zA-Z\s\(\)]+(?:Visiting)?"
+    # Either a normal word-boundary title ("Dr. Khalid Awan") or a title glued
+    # to a subject code with no space ("SMCMr. Jameel Hussain"), which the PDF
+    # produces when a cell is narrow.
+    r"(?:\b|(?<=[A-Z]))(?:Mr|Ms|Mrs|Dr|Prof)\.\s*"
+    r"(?:[A-Z][A-Za-z'\-]*\.?\s*){1,5}"
+    r"(?:\((?:Visiting|VF|visiting)\))?"
+    r"|\b(?:Mr|Ms|Mrs|Dr|Prof)\s+"
+    r"(?:[A-Z][A-Za-z'\-]*\.?\s*){1,5}"
+    r"(?:\((?:Visiting|VF|visiting)\))?"
 )
+
+# Untitled teacher fallback: "Raheel Zaman", "Tayyaba Batool". Only used when a
+# cell has a subject and a room but no titled name, so it cannot swallow
+# ordinary subject text.
+UNTITLED_NAME_RE = re.compile(r"^[A-Z][A-Za-z'\-]*(?:\s+[A-Z][A-Za-z'\-.]*){1,3}$")
+
+# Words that mean a line is subject text, never a person's name.
+_SUBJECT_WORDS = {
+    "lab", "labs", "programming", "data", "system", "systems", "management",
+    "theory", "analysis", "analytics", "design", "network", "networks",
+    "structures", "fundamentals", "communication", "computing", "language",
+    "languages", "engineering", "mathematics", "calculus", "algebra",
+    "physics", "chemistry", "biology", "economics", "accounting", "marketing",
+    "finance", "business", "literature", "poetry", "criticism", "islamic",
+    "studies", "psychology", "sociology", "ethics", "research", "project",
+    "software", "hardware", "database", "algorithms", "operating", "digital",
+    "electronics", "circuits", "signals", "machine", "learning", "artificial",
+    "intelligence", "vision", "graphics", "mobile", "application", "web",
+    "security", "compiler", "construction", "automata", "discrete",
+    "probability", "statistics", "differential", "equation", "equations",
+    "linear", "numerical", "quran", "islamiat", "pakistan", "civics",
+    "entrepreneurship", "leadership", "skills", "writing", "report",
+    "introduction", "advanced", "applied", "principles", "practices",
+    "professional", "technologies", "technology", "of", "and", "to", "for",
+}
+
+
+def _looks_like_person(line: str) -> bool:
+    """Heuristic for an untitled teacher name."""
+    text = line.strip().rstrip(",")
+    if not text or any(ch.isdigit() for ch in text):
+        return False
+    if not UNTITLED_NAME_RE.match(text):
+        return False
+    return not any(w.lower().strip("().,") in _SUBJECT_WORDS for w in text.split())
 REPEATER_PATTERN = re.compile(r"\bRepeater\b", re.IGNORECASE)
 LAB_GROUP_PATTERN = re.compile(r"\bLab\s*Group\s*(\d)\b", re.IGNORECASE)
 GROUP_PATTERN = re.compile(r"\bGroup\s*(\d)\b", re.IGNORECASE)
@@ -77,84 +126,115 @@ def is_lab_subject(subject):
 
 # ─── CORE PARSER ──────────────────────────────────────────────────────────────
 
-def parse_table_cell(cell_text):
+def parse_cell_entries(cell_text):
     """
-    Parse a single table cell containing subject, teacher, and room info.
-    Returns dict with parsed components or None if empty.
+    Parse ONE timetable cell into a LIST of entries.
+
+    A cell is not always one class. The timetable puts two classes in a single
+    slot (split cells: two subjects, two teachers, two rooms), and the layout
+    varies a lot:
+
+        "Software Engineering\nDr. Khalid Awan\nLT3"      1 class, 3 lines
+        "BT Dr. Asim Anwar\nLH 4"                          subject abbreviated
+                                                            on the teacher line
+        "Data Structures\nRaheel Zaman\nLH 5"              teacher has no title
+        "Data Structures (Lab)\nEE C.Lab (G) Saad Rustam"   room + teacher inline
+        "Maths Dr. A\nLT1\nPhysics Dr. B\nLT2"             split cell: 2 classes
+
+    The previous version returned at most one entry and required a *titled*
+    teacher on its own line, so 136 of 797 cells (17%) in the current PDF were
+    dropped silently — those classes never reached the app.
     """
-    if not cell_text or cell_text.strip() == "" or cell_text.strip().upper() == "AS":
-        return None
+    if not cell_text or not cell_text.strip() or cell_text.strip().upper() == "AS":
+        return []
 
-    # First pass: Extract room from entire cell_text before line splitting
-    # This ensures we catch room info that might be on any line
-    room = None
-    room_m = ROOM_PATTERN.search(cell_text)
-    if room_m:
-        room = room_m.group().strip()
+    entries = []
+    state = {"subject": [], "teacher": None, "room": None,
+             "repeater": False, "group": None}
 
-    lines = [line.strip() for line in cell_text.split('\n') if line.strip()]
+    def reset():
+        state.update({"subject": [], "teacher": None, "room": None,
+                      "repeater": False, "group": None})
 
-    # Initialize components
-    subject_lines = []
-    teacher = None
-    is_repeater = False
-    is_lab = False
-    lab_group = None
+    def flush():
+        """Emit the pending entry if it has enough information."""
+        subject_parts = [p for p in state["subject"] if p]
+        teacher = state["teacher"]
 
-    i = 0
-    while i < len(lines):
-        line = lines[i]
+        # No titled teacher? The last text fragment may be an untitled name
+        # ("Raheel Zaman"), which only happens after a subject.
+        if not teacher and len(subject_parts) >= 2:
+            candidate = subject_parts[-1]
+            if _looks_like_person(candidate) and not ROOM_PATTERN.search(candidate):
+                teacher = clean_teacher(candidate)
+                subject_parts = subject_parts[:-1]
 
-        # Check for repeater
+        subject = " ".join(subject_parts).strip()
+        subject = re.sub(r"\s{2,}", " ", subject).strip(" -,")
+
+        if subject and teacher:
+            entries.append({
+                "subject": subject,
+                "teacher": teacher,
+                "room": state["room"] or "",
+                "is_repeater": state["repeater"],
+                "is_lab": is_lab_subject(subject),
+                "lab_group": state["group"],
+            })
+        reset()
+
+    for raw_line in cell_text.split("\n"):
+        line = raw_line.strip()
+        if not line or line.upper() == "AS":
+            continue
+
+        # Markers first — they can share a line with the room.
         if REPEATER_PATTERN.search(line):
-            is_repeater = True
-            i += 1
-            continue
+            state["repeater"] = True
+            line = REPEATER_PATTERN.sub(" ", line).strip()
 
-        # Check for lab group
-        lg_m = LAB_GROUP_PATTERN.search(line)
-        if not lg_m:
-            lg_m = GROUP_PATTERN.search(line)
-        if lg_m:
-            lab_group = f"Group {lg_m.group(1)}"
-            i += 1
-            continue
+        group_match = LAB_GROUP_PATTERN.search(line) or GROUP_PATTERN.search(line)
+        if group_match:
+            state["group"] = f"Group {group_match.group(1)}"
+            line = line.replace(group_match.group(0), " ").strip()
 
-        # Check for teacher (starts with title)
-        teacher_m = TEACHER_PATTERN.search(line)
-        if teacher_m:
-            teacher = clean_teacher(teacher_m.group())
-            i += 1
-            continue
+        # Room may sit anywhere on the line ("EE C.Lab (G) Saad Rustam").
+        room_match = ROOM_PATTERN.search(line)
+        if room_match:
+            if state["room"] and state["teacher"] and state["subject"]:
+                flush()                     # a second room starts a new class
+            state["room"] = room_match.group().strip()
+            line = (line[:room_match.start()] + " " + line[room_match.end():]).strip()
 
-        # Check for room on this line
-        room_m = ROOM_PATTERN.search(line)
-        if room_m:
-            # Skip this line if it's primarily a room (already extracted in first pass)
-            i += 1
-            continue
+        # Teacher may share the line with a subject abbreviation ("BT Dr. Asim").
+        teacher_match = TEACHER_PATTERN.search(line)
+        if teacher_match:
+            if state["teacher"]:
+                flush()                     # a second teacher starts a new class
+            before = line[:teacher_match.start()].strip()
+            after = line[teacher_match.end():].strip()
+            state["teacher"] = clean_teacher(teacher_match.group())
+            if before:
+                state["subject"].append(before)
+            line = after
 
-        # Everything else is subject
-        subject_lines.append(line)
-        i += 1
+        if line:
+            state["subject"].append(line)
 
-    # Combine subject lines
-    subject = " ".join(subject_lines).strip()
+        # Subject + teacher + room is a complete class; anything after it in the
+        # same cell belongs to the next one.
+        if state["subject"] and state["teacher"] and state["room"]:
+            flush()
 
-    # Check if it's a lab
-    is_lab = is_lab_subject(subject)
+    flush()
+    return entries
 
-    if subject and teacher:  # Only return if we have both subject and teacher
-        return {
-            "subject": subject,
-            "teacher": teacher,
-            "room": room or "",
-            "is_repeater": is_repeater,
-            "is_lab": is_lab,
-            "lab_group": lab_group
-        }
 
-    return None
+def parse_table_cell(cell_text):
+    """Backwards-compatible single-entry view of parse_cell_entries()."""
+    found = parse_cell_entries(cell_text)
+    return found[0] if found else None
+
 
 def parse_page_table(table, semester, page_num):
     """Parse a pdfplumber extracted table into timetable entries"""
@@ -189,15 +269,13 @@ def parse_page_table(table, semester, page_num):
             time_slot = TIME_SLOTS[col_idx - 1]
 
             if cell_text and cell_text.strip():
-                entry = parse_table_cell(cell_text)
-                if entry:
-                    full_entry = {
+                for entry in parse_cell_entries(cell_text):
+                    entries.append({
                         "semester": semester,
                         "day": current_day,
                         "time_slot": time_slot,
                         **entry
-                    }
-                    entries.append(full_entry)
+                    })
 
     return entries
 

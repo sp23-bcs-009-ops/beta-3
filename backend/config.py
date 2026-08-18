@@ -71,7 +71,7 @@ class Settings:
     knowledge_max_age_days: int = int(_env("KNOWLEDGE_MAX_AGE_DAYS", "7"))
 
     # ── Memory ───────────────────────────────────────────────────
-    memory_window: int = int(_env("MEMORY_WINDOW", "8"))  # messages kept per session
+    memory_window: int = int(_env("MEMORY_WINDOW", "50"))  # chat messages kept per session
 
 
 settings = Settings()

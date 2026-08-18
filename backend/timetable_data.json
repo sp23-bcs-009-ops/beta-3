@@ -119,9 +119,9 @@
     "Friday": {
       "8:30-10:00": [
         {
-          "subject": "Application of Information and Communication Technologies (Lab) EE C.Lab (G)",
+          "subject": "Application of Information and Communication Technologies (Lab)",
           "teacher": "Ms. Ayesha Nasir",
-          "room": "",
+          "room": "EE C.Lab (G)",
           "time": "8:30-10:00",
           "day": "Friday",
           "is_repeater": false,
@@ -143,9 +143,9 @@
       ],
       "11:30-13:15": [
         {
-          "subject": "Application of Information and Communication Technologies (Lab) EE C.Lab (U)",
+          "subject": "Application of Information and Communication Technologies (Lab)",
           "teacher": "Ms. Ayesha Nasir",
-          "room": "",
+          "room": "EE C.Lab (U)",
           "time": "11:30-13:15",
           "day": "Friday",
           "is_repeater": false,
@@ -389,9 +389,9 @@
       ],
       "11:30-13:15": [
         {
-          "subject": "E-Business (Lab) EE C.Lab (U)",
+          "subject": "E-Business (Lab)",
           "teacher": "Mr. Asad Ur Rehman (Visiting)",
-          "room": "",
+          "room": "EE C.Lab (U)",
           "time": "11:30-13:15",
           "day": "Tuesday",
           "is_repeater": false,
@@ -415,9 +415,9 @@
     "Wednesday": {
       "8:30-10:00": [
         {
-          "subject": "E-Business (Lab) EE C.Lab (G)",
+          "subject": "E-Business (Lab)",
           "teacher": "Mr. Asad Ur Rehman (Visiting)",
-          "room": "",
+          "room": "EE C.Lab (G)",
           "time": "8:30-10:00",
           "day": "Wednesday",
           "is_repeater": false,
@@ -577,9 +577,9 @@
       ],
       "13:35-15:00": [
         {
-          "subject": "Programming Language for Business Analytics (Lab) EE C.Lab (U)",
+          "subject": "Programming Language for Business Analytics (Lab)",
           "teacher": "Ms. Javeria Kanwal (Visiting)",
-          "room": "",
+          "room": "EE C.Lab (U)",
           "time": "13:35-15:00",
           "day": "Tuesday",
           "is_repeater": false,
@@ -629,9 +629,9 @@
     "Thursday": {
       "8:30-10:00": [
         {
-          "subject": "Programming Language for Business Analytics (Lab) EE C.Lab (U)",
+          "subject": "Programming Language for Business Analytics (Lab)",
           "teacher": "Ms. Javeria Kanwal (Visiting)",
-          "room": "",
+          "room": "EE C.Lab (U)",
           "time": "8:30-10:00",
           "day": "Thursday",
           "is_repeater": false,
@@ -968,9 +968,75 @@
           "is_lab": false,
           "lab_group": null
         }
+      ],
+      "13:35-15:00": [
+        {
+          "subject": "BT",
+          "teacher": "Dr. Asim Anwar",
+          "room": "LH 4",
+          "time": "13:35-15:00",
+          "day": "Monday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        },
+        {
+          "subject": "SM",
+          "teacher": "Dr. Syed Asim Shah",
+          "room": "LH 2",
+          "time": "13:35-15:00",
+          "day": "Monday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        },
+        {
+          "subject": "ODaCM",
+          "teacher": "Dr. Ehtisham Mujeeb",
+          "room": "LH 1",
+          "time": "13:35-15:00",
+          "day": "Monday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "15:00-16:30": [
+        {
+          "subject": "SM",
+          "teacher": "Dr. Syed Asim Shah",
+          "room": "LH 3",
+          "time": "15:00-16:30",
+          "day": "Monday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        },
+        {
+          "subject": "ODaCM",
+          "teacher": "Dr. Ehtisham Mujeeb",
+          "room": "CR 1",
+          "time": "15:00-16:30",
+          "day": "Monday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
       ]
     },
     "Tuesday": {
+      "11:30-13:15": [
+        {
+          "subject": "AA",
+          "teacher": "Dr. Shabir Hyder",
+          "room": "CR 6",
+          "time": "11:30-13:15",
+          "day": "Tuesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
       "13:35-15:00": [
         {
           "subject": "Production and Operations Management",
@@ -994,9 +1060,103 @@
           "is_lab": false,
           "lab_group": null
         }
+      ],
+      "8:30-10:00": [
+        {
+          "subject": "MR",
+          "teacher": "Dr. Syed Asim Shah",
+          "room": "LH 2",
+          "time": "8:30-10:00",
+          "day": "Tuesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        },
+        {
+          "subject": "WD",
+          "teacher": "Dr. Muhammad Usman",
+          "room": "LH 4",
+          "time": "8:30-10:00",
+          "day": "Tuesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "10:00-11:30": [
+        {
+          "subject": "MR",
+          "teacher": "Dr. Syed Asim Shah",
+          "room": "CR 1",
+          "time": "10:00-11:30",
+          "day": "Tuesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ]
+    },
+    "Wednesday": {
+      "8:30-10:00": [
+        {
+          "subject": "PoA",
+          "teacher": "Ms. Nazish Yameen",
+          "room": "CR 4",
+          "time": "8:30-10:00",
+          "day": "Wednesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
       ]
     },
     "Thursday": {
+      "8:30-10:00": [
+        {
+          "subject": "PoA",
+          "teacher": "Ms. Nazish Yameen",
+          "room": "LH 2",
+          "time": "8:30-10:00",
+          "day": "Thursday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "10:00-11:30": [
+        {
+          "subject": "AA",
+          "teacher": "Dr. Shabir Hyder",
+          "room": "CR 2",
+          "time": "10:00-11:30",
+          "day": "Thursday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        },
+        {
+          "subject": "WD",
+          "teacher": "Dr. Muhammad Usman",
+          "room": "LH 2",
+          "time": "10:00-11:30",
+          "day": "Thursday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "11:30-13:15": [
+        {
+          "subject": "BT",
+          "teacher": "Dr. Asim Anwar",
+          "room": "CR 2",
+          "time": "11:30-13:15",
+          "day": "Thursday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
       "15:00-16:30": [
         {
           "subject": "Database for Business (Theory)",
@@ -1037,9 +1197,9 @@
       ],
       "13:35-15:00": [
         {
-          "subject": "Database for Business (Lab) EE C.Lab (U)",
+          "subject": "Database for Business (Lab)",
           "teacher": "Mr. Zeeshan Qureshi",
-          "room": "",
+          "room": "EE C.Lab (U)",
           "time": "13:35-15:00",
           "day": "Friday",
           "is_repeater": false,
@@ -1049,9 +1209,9 @@
       ],
       "15:00-16:30": [
         {
-          "subject": "Database for Business (Lab) EE C.Lab (U)",
+          "subject": "Database for Business (Lab)",
           "teacher": "Mr. Zeeshan Qureshi",
-          "room": "",
+          "room": "EE C.Lab (U)",
           "time": "15:00-16:30",
           "day": "Friday",
           "is_repeater": false,
@@ -1074,15 +1234,159 @@
           "is_lab": false,
           "lab_group": null
         }
+      ],
+      "13:35-15:00": [
+        {
+          "subject": "BT",
+          "teacher": "Dr. Asim Anwar",
+          "room": "LH 4",
+          "time": "13:35-15:00",
+          "day": "Monday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        },
+        {
+          "subject": "SM",
+          "teacher": "Dr. Syed Asim Shah",
+          "room": "LH 2",
+          "time": "13:35-15:00",
+          "day": "Monday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        },
+        {
+          "subject": "ODaCM",
+          "teacher": "Dr. Ehtisham Mujeeb",
+          "room": "LH 1",
+          "time": "13:35-15:00",
+          "day": "Monday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "15:00-16:30": [
+        {
+          "subject": "SM",
+          "teacher": "Dr. Syed Asim Shah",
+          "room": "LH 3",
+          "time": "15:00-16:30",
+          "day": "Monday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        },
+        {
+          "subject": "ODaCM",
+          "teacher": "Dr. Ehtisham Mujeeb",
+          "room": "CR 1",
+          "time": "15:00-16:30",
+          "day": "Monday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "10:00-11:30": [
+        {
+          "subject": "C",
+          "teacher": "Dr. Sameen Khalid",
+          "room": "CR 5",
+          "time": "10:00-11:30",
+          "day": "Monday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
       ]
     },
     "Tuesday": {
+      "11:30-13:15": [
+        {
+          "subject": "AA",
+          "teacher": "Dr. Shabir Hyder",
+          "room": "CR 6",
+          "time": "11:30-13:15",
+          "day": "Tuesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        },
+        {
+          "subject": "LaTM",
+          "teacher": "Dr. Hamid Masood",
+          "room": "CR 7",
+          "time": "11:30-13:15",
+          "day": "Tuesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
       "13:35-15:00": [
         {
           "subject": "Production and Operations Management",
           "teacher": "Dr. M Imran Malik",
           "room": "LH 2",
           "time": "13:35-15:00",
+          "day": "Tuesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "8:30-10:00": [
+        {
+          "subject": "MR",
+          "teacher": "Dr. Syed Asim Shah",
+          "room": "LH 2",
+          "time": "8:30-10:00",
+          "day": "Tuesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        },
+        {
+          "subject": "WD",
+          "teacher": "Dr. Muhammad Usman",
+          "room": "LH 4",
+          "time": "8:30-10:00",
+          "day": "Tuesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "10:00-11:30": [
+        {
+          "subject": "MR",
+          "teacher": "Dr. Syed Asim Shah",
+          "room": "CR 1",
+          "time": "10:00-11:30",
+          "day": "Tuesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        },
+        {
+          "subject": "BE",
+          "teacher": "Dr. Shabir Hyder",
+          "room": "CR 3",
+          "time": "10:00-11:30",
+          "day": "Tuesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "15:00-16:30": [
+        {
+          "subject": "PS",
+          "teacher": "Dr. Mumtaz Naeem",
+          "room": "CR 2",
+          "time": "15:00-16:30",
           "day": "Tuesday",
           "is_repeater": false,
           "is_lab": false,
@@ -1102,9 +1406,107 @@
           "is_lab": false,
           "lab_group": null
         }
+      ],
+      "15:00-16:30": [
+        {
+          "subject": "DaSMM",
+          "teacher": "Dr. Salman Yahya",
+          "room": "CR 3",
+          "time": "15:00-16:30",
+          "day": "Wednesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        },
+        {
+          "subject": "LaTM",
+          "teacher": "Dr. Hamid Masood",
+          "room": "LH 5",
+          "time": "15:00-16:30",
+          "day": "Wednesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        },
+        {
+          "subject": "PS",
+          "teacher": "Dr. Mumtaz Naeem",
+          "room": "CR 7",
+          "time": "15:00-16:30",
+          "day": "Wednesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "13:35-15:00": [
+        {
+          "subject": "C",
+          "teacher": "Dr. Sameen Khalid",
+          "room": "LH 1",
+          "time": "13:35-15:00",
+          "day": "Wednesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
       ]
     },
     "Thursday": {
+      "10:00-11:30": [
+        {
+          "subject": "AA",
+          "teacher": "Dr. Shabir Hyder",
+          "room": "CR 2",
+          "time": "10:00-11:30",
+          "day": "Thursday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        },
+        {
+          "subject": "DaSMM",
+          "teacher": "Dr. Salman Yahya",
+          "room": "LH 6",
+          "time": "10:00-11:30",
+          "day": "Thursday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        },
+        {
+          "subject": "WD",
+          "teacher": "Dr. Muhammad Usman",
+          "room": "LH 2",
+          "time": "10:00-11:30",
+          "day": "Thursday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "11:30-13:15": [
+        {
+          "subject": "BT",
+          "teacher": "Dr. Asim Anwar",
+          "room": "CR 2",
+          "time": "11:30-13:15",
+          "day": "Thursday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        },
+        {
+          "subject": "ItE",
+          "teacher": "Dr. Sameen Khalid",
+          "room": "LH 4",
+          "time": "11:30-13:15",
+          "day": "Thursday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
       "15:00-16:30": [
         {
           "subject": "Project Management",
@@ -1112,6 +1514,56 @@
           "room": "LH 1",
           "time": "15:00-16:30",
           "day": "Thursday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "13:35-15:00": [
+        {
+          "subject": "BE",
+          "teacher": "Dr. Shabir Hyder",
+          "room": "CR 2",
+          "time": "13:35-15:00",
+          "day": "Thursday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ]
+    },
+    "Friday": {
+      "13:35-15:00": [
+        {
+          "subject": "CM",
+          "teacher": "Mr. M. Saqlain (Visiting)",
+          "room": "LH 1",
+          "time": "13:35-15:00",
+          "day": "Friday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "15:00-16:30": [
+        {
+          "subject": "CM",
+          "teacher": "Mr. M. Saqlain (Visiting)",
+          "room": "LH 1",
+          "time": "15:00-16:30",
+          "day": "Friday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "11:30-13:15": [
+        {
+          "subject": "Fop",
+          "teacher": "Dr. Adeel Saqib",
+          "room": "LH 4",
+          "time": "11:30-13:15",
+          "day": "Friday",
           "is_repeater": false,
           "is_lab": false,
           "lab_group": null
@@ -1132,6 +1584,164 @@
           "is_lab": false,
           "lab_group": null
         }
+      ],
+      "13:35-15:00": [
+        {
+          "subject": "BT",
+          "teacher": "Dr. Asim Anwar",
+          "room": "LH 4",
+          "time": "13:35-15:00",
+          "day": "Monday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        },
+        {
+          "subject": "SM",
+          "teacher": "Dr. Syed Asim Shah",
+          "room": "LH 2",
+          "time": "13:35-15:00",
+          "day": "Monday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        },
+        {
+          "subject": "ODaCM",
+          "teacher": "Dr. Ehtisham Mujeeb",
+          "room": "LH 1",
+          "time": "13:35-15:00",
+          "day": "Monday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "15:00-16:30": [
+        {
+          "subject": "SM",
+          "teacher": "Dr. Syed Asim Shah",
+          "room": "LH 3",
+          "time": "15:00-16:30",
+          "day": "Monday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        },
+        {
+          "subject": "ODaCM",
+          "teacher": "Dr. Ehtisham Mujeeb",
+          "room": "CR 1",
+          "time": "15:00-16:30",
+          "day": "Monday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "8:30-10:00": [
+        {
+          "subject": "SMC",
+          "teacher": "Mr. Jameel Hussain (Visiting)",
+          "room": "CR 3",
+          "time": "8:30-10:00",
+          "day": "Monday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ]
+    },
+    "Tuesday": {
+      "11:30-13:15": [
+        {
+          "subject": "AA",
+          "teacher": "Dr. Shabir Hyder",
+          "room": "CR 6",
+          "time": "11:30-13:15",
+          "day": "Tuesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        },
+        {
+          "subject": "LaTM",
+          "teacher": "Dr. Hamid Masood",
+          "room": "CR 7",
+          "time": "11:30-13:15",
+          "day": "Tuesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "8:30-10:00": [
+        {
+          "subject": "MR",
+          "teacher": "Dr. Syed Asim Shah",
+          "room": "LH 2",
+          "time": "8:30-10:00",
+          "day": "Tuesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        },
+        {
+          "subject": "WD",
+          "teacher": "Dr. Muhammad Usman",
+          "room": "LH 4",
+          "time": "8:30-10:00",
+          "day": "Tuesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "10:00-11:30": [
+        {
+          "subject": "MR",
+          "teacher": "Dr. Syed Asim Shah",
+          "room": "CR 1",
+          "time": "10:00-11:30",
+          "day": "Tuesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        },
+        {
+          "subject": "HRM",
+          "teacher": "Dr. Muhammad Usman",
+          "room": "LH 5",
+          "time": "10:00-11:30",
+          "day": "Tuesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "13:35-15:00": [
+        {
+          "subject": "SMC",
+          "teacher": "Mr. Jameel Hussain (Visiting)",
+          "room": "CR 3",
+          "time": "13:35-15:00",
+          "day": "Tuesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "15:00-16:30": [
+        {
+          "subject": "RTaT",
+          "teacher": "Dr. Adeel Saqib",
+          "room": "LH 1",
+          "time": "15:00-16:30",
+          "day": "Tuesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
       ]
     },
     "Wednesday": {
@@ -1146,9 +1756,99 @@
           "is_lab": false,
           "lab_group": null
         }
+      ],
+      "15:00-16:30": [
+        {
+          "subject": "DaSMM",
+          "teacher": "Dr. Salman Yahya",
+          "room": "CR 3",
+          "time": "15:00-16:30",
+          "day": "Wednesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        },
+        {
+          "subject": "LaTM",
+          "teacher": "Dr. Hamid Masood",
+          "room": "LH 5",
+          "time": "15:00-16:30",
+          "day": "Wednesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "8:30-10:00": [
+        {
+          "subject": "HRM",
+          "teacher": "Dr. Muhammad Usman",
+          "room": "LH 5",
+          "time": "8:30-10:00",
+          "day": "Wednesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "11:30-13:15": [
+        {
+          "subject": "PM",
+          "teacher": "Ms. Sanober Tariq",
+          "room": "CR 7",
+          "time": "11:30-13:15",
+          "day": "Wednesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
       ]
     },
     "Thursday": {
+      "10:00-11:30": [
+        {
+          "subject": "AA",
+          "teacher": "Dr. Shabir Hyder",
+          "room": "CR 2",
+          "time": "10:00-11:30",
+          "day": "Thursday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        },
+        {
+          "subject": "DaSMM",
+          "teacher": "Dr. Salman Yahya",
+          "room": "LH 6",
+          "time": "10:00-11:30",
+          "day": "Thursday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        },
+        {
+          "subject": "WD",
+          "teacher": "Dr. Muhammad Usman",
+          "room": "LH 2",
+          "time": "10:00-11:30",
+          "day": "Thursday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "11:30-13:15": [
+        {
+          "subject": "BT",
+          "teacher": "Dr. Asim Anwar",
+          "room": "CR 2",
+          "time": "11:30-13:15",
+          "day": "Thursday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
       "15:00-16:30": [
         {
           "subject": "PM",
@@ -1171,15 +1871,41 @@
           "lab_group": null
         }
       ]
+    },
+    "Friday": {
+      "13:35-15:00": [
+        {
+          "subject": "CM",
+          "teacher": "Mr. M. Saqlain (Visiting)",
+          "room": "LH 1",
+          "time": "13:35-15:00",
+          "day": "Friday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "15:00-16:30": [
+        {
+          "subject": "CM",
+          "teacher": "Mr. M. Saqlain (Visiting)",
+          "room": "LH 1",
+          "time": "15:00-16:30",
+          "day": "Friday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ]
     }
   },
   "BS(A&F)-I": {
     "Monday": {
       "13:35-15:00": [
         {
-          "subject": "Application of Information and Communication Technologies (Lab) EE C.Lab (G)",
+          "subject": "Application of Information and Communication Technologies (Lab)",
           "teacher": "Mr. Abdul Ahad",
-          "room": "",
+          "room": "EE C.Lab (G)",
           "time": "13:35-15:00",
           "day": "Monday",
           "is_repeater": false,
@@ -1305,9 +2031,9 @@
     "Friday": {
       "10:00-11:30": [
         {
-          "subject": "Application of Information and Communication Technologies (Lab) EE C.Lab (U)",
+          "subject": "Application of Information and Communication Technologies (Lab)",
           "teacher": "Mr. Abdul Ahad",
-          "room": "",
+          "room": "EE C.Lab (U)",
           "time": "10:00-11:30",
           "day": "Friday",
           "is_repeater": false,
@@ -1925,6 +2651,18 @@
   },
   "BS(A&F)-V": {
     "Monday": {
+      "8:30-10:00": [
+        {
+          "subject": "Programming Language for Business Analytics (Lab)",
+          "teacher": "Tayyaba Batool",
+          "room": "EE C.Lab (U)",
+          "time": "8:30-10:00",
+          "day": "Monday",
+          "is_repeater": false,
+          "is_lab": true,
+          "lab_group": null
+        }
+      ],
       "10:00-11:30": [
         {
           "subject": "ToQR",
@@ -1934,6 +2672,30 @@
           "day": "Monday",
           "is_repeater": true,
           "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "11:30-13:15": [
+        {
+          "subject": "Programming Language for Business Analytics",
+          "teacher": "Tayyaba Batool",
+          "room": "LH 3",
+          "time": "11:30-13:15",
+          "day": "Monday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "13:35-15:00": [
+        {
+          "subject": "Programming Language for Business Analytics (Lab)",
+          "teacher": "Tayyaba Batool",
+          "room": "EE C.Lab (U)",
+          "time": "13:35-15:00",
+          "day": "Monday",
+          "is_repeater": false,
+          "is_lab": true,
           "lab_group": null
         }
       ],
@@ -2168,6 +2930,30 @@
           "is_lab": false,
           "lab_group": null
         }
+      ],
+      "13:35-15:00": [
+        {
+          "subject": "Accounting Information System (Lab)",
+          "teacher": "Mr. M. Saqlain (Visiting)",
+          "room": "EE C.Lab (G)",
+          "time": "13:35-15:00",
+          "day": "Wednesday",
+          "is_repeater": false,
+          "is_lab": true,
+          "lab_group": null
+        }
+      ],
+      "15:00-16:30": [
+        {
+          "subject": "Accounting Information System (Lab)",
+          "teacher": "Mr. M. Saqlain (Visiting)",
+          "room": "EE C.Lab (U)",
+          "time": "15:00-16:30",
+          "day": "Wednesday",
+          "is_repeater": false,
+          "is_lab": true,
+          "lab_group": null
+        }
       ]
     },
     "Thursday": {
@@ -2223,9 +3009,9 @@
     "Friday": {
       "13:35-15:00": [
         {
-          "subject": "Database for Business (Lab) EE C.Lab (U)",
+          "subject": "Database for Business (Lab)",
           "teacher": "Mr. Zeeshan Qureshi",
-          "room": "",
+          "room": "EE C.Lab (U)",
           "time": "13:35-15:00",
           "day": "Friday",
           "is_repeater": false,
@@ -2235,9 +3021,9 @@
       ],
       "15:00-16:30": [
         {
-          "subject": "Database for Business (Lab) EE C.Lab (U)",
+          "subject": "Database for Business (Lab)",
           "teacher": "Mr. Zeeshan Qureshi",
-          "room": "",
+          "room": "EE C.Lab (U)",
           "time": "15:00-16:30",
           "day": "Friday",
           "is_repeater": false,
@@ -2348,6 +3134,32 @@
         }
       ]
     },
+    "Wednesday": {
+      "13:35-15:00": [
+        {
+          "subject": "AIS(Lab)",
+          "teacher": "Mr. M. Saqlain (Visiting)",
+          "room": "EE C.Lab (G)",
+          "time": "13:35-15:00",
+          "day": "Wednesday",
+          "is_repeater": true,
+          "is_lab": true,
+          "lab_group": null
+        }
+      ],
+      "15:00-16:30": [
+        {
+          "subject": "AIS(Lab)",
+          "teacher": "Mr. M. Saqlain (Visiting)",
+          "room": "EE C.Lab (U)",
+          "time": "15:00-16:30",
+          "day": "Wednesday",
+          "is_repeater": true,
+          "is_lab": true,
+          "lab_group": null
+        }
+      ]
+    },
     "Thursday": {
       "8:30-10:00": [
         {
@@ -2405,6 +3217,30 @@
           "teacher": "Dr. Asim Anwar",
           "room": "LH 6",
           "time": "11:30-13:15",
+          "day": "Friday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "13:35-15:00": [
+        {
+          "subject": "Credit Management",
+          "teacher": "Mr. M. Saqlain (Visiting)",
+          "room": "LH 1",
+          "time": "13:35-15:00",
+          "day": "Friday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "15:00-16:30": [
+        {
+          "subject": "Credit Management",
+          "teacher": "Mr. M. Saqlain (Visiting)",
+          "room": "LH 1",
+          "time": "15:00-16:30",
           "day": "Friday",
           "is_repeater": false,
           "is_lab": false,
@@ -2502,6 +3338,32 @@
         }
       ]
     },
+    "Wednesday": {
+      "13:35-15:00": [
+        {
+          "subject": "AIS(Lab)",
+          "teacher": "Mr. M. Saqlain (Visiting)",
+          "room": "EE C.Lab (G)",
+          "time": "13:35-15:00",
+          "day": "Wednesday",
+          "is_repeater": true,
+          "is_lab": true,
+          "lab_group": null
+        }
+      ],
+      "15:00-16:30": [
+        {
+          "subject": "AIS(Lab)",
+          "teacher": "Mr. M. Saqlain (Visiting)",
+          "room": "EE C.Lab (U)",
+          "time": "15:00-16:30",
+          "day": "Wednesday",
+          "is_repeater": true,
+          "is_lab": true,
+          "lab_group": null
+        }
+      ]
+    },
     "Thursday": {
       "10:00-11:30": [
         {
@@ -2535,6 +3397,30 @@
           "teacher": "Dr. Asim Anwar",
           "room": "LH 6",
           "time": "11:30-13:15",
+          "day": "Friday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "13:35-15:00": [
+        {
+          "subject": "Credit Management",
+          "teacher": "Mr. M. Saqlain (Visiting)",
+          "room": "LH 1",
+          "time": "13:35-15:00",
+          "day": "Friday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "15:00-16:30": [
+        {
+          "subject": "Credit Management",
+          "teacher": "Mr. M. Saqlain (Visiting)",
+          "room": "LH 1",
+          "time": "15:00-16:30",
           "day": "Friday",
           "is_repeater": false,
           "is_lab": false,
@@ -2710,15 +3596,51 @@
           "is_lab": false,
           "lab_group": null
         }
+      ],
+      "15:00-16:30": [
+        {
+          "subject": "Classical Poetry",
+          "teacher": "Dr. M. Yousaf Khan",
+          "room": "LH 6",
+          "time": "15:00-16:30",
+          "day": "Monday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
       ]
     },
     "Tuesday": {
+      "10:00-11:30": [
+        {
+          "subject": "Literary Criticism and Theory",
+          "teacher": "Dr. M. Yousaf Khan",
+          "room": "LH 3",
+          "time": "10:00-11:30",
+          "day": "Tuesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
       "11:30-13:15": [
         {
           "subject": "Introduction to Enterpreneurship",
           "teacher": "Ms. Sanober Tariq",
           "room": "CR 2",
           "time": "11:30-13:15",
+          "day": "Tuesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "13:35-15:00": [
+        {
+          "subject": "Classical Poetry",
+          "teacher": "Dr. M. Yousaf Khan",
+          "room": "CR 1",
+          "time": "13:35-15:00",
           "day": "Tuesday",
           "is_repeater": false,
           "is_lab": false,
@@ -2745,6 +3667,18 @@
           "teacher": "Ms. Hadiqa Visiting",
           "room": "CR 2",
           "time": "11:30-13:15",
+          "day": "Wednesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "13:35-15:00": [
+        {
+          "subject": "Literary Criticism and Theory",
+          "teacher": "Dr. M. Yousaf Khan",
+          "room": "CR 2",
+          "time": "13:35-15:00",
           "day": "Wednesday",
           "is_repeater": false,
           "is_lab": false,
@@ -2831,6 +3765,18 @@
       ]
     },
     "Tuesday": {
+      "10:00-11:30": [
+        {
+          "subject": "Literary Criticism and Theory",
+          "teacher": "Dr. M. Yousaf Khan",
+          "room": "LH 3",
+          "time": "10:00-11:30",
+          "day": "Tuesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
       "13:35-15:00": [
         {
           "subject": "Corpus Linguistics",
@@ -2863,6 +3809,18 @@
           "teacher": "Dr. Muhammad Usman",
           "room": "LH 6",
           "time": "11:30-13:15",
+          "day": "Wednesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "13:35-15:00": [
+        {
+          "subject": "Literary Criticism and Theory",
+          "teacher": "Dr. M. Yousaf Khan",
+          "room": "CR 2",
+          "time": "13:35-15:00",
           "day": "Wednesday",
           "is_repeater": false,
           "is_lab": false,
@@ -3012,6 +3970,18 @@
           "is_lab": false,
           "lab_group": null
         }
+      ],
+      "15:00-16:30": [
+        {
+          "subject": "Emerging Forms of Literature",
+          "teacher": "Dr. M. Yousaf Khan",
+          "room": "LH 4",
+          "time": "15:00-16:30",
+          "day": "Wednesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
       ]
     },
     "Thursday": {
@@ -3047,6 +4017,18 @@
           "teacher": "Dr. Muhammad Ayub",
           "room": "LH 4",
           "time": "10:00-11:30",
+          "day": "Friday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "13:35-15:00": [
+        {
+          "subject": "Emerging Forms of Literature",
+          "teacher": "Dr. M. Yousaf Khan",
+          "room": "CR 7",
+          "time": "13:35-15:00",
           "day": "Friday",
           "is_repeater": false,
           "is_lab": false,
@@ -3092,6 +4074,18 @@
           "is_lab": false,
           "lab_group": null
         }
+      ],
+      "15:00-16:30": [
+        {
+          "subject": "CP",
+          "teacher": "Dr. M. Yousaf Khan",
+          "room": "LH 6",
+          "time": "15:00-16:30",
+          "day": "Monday",
+          "is_repeater": true,
+          "is_lab": false,
+          "lab_group": null
+        }
       ]
     },
     "Tuesday": {
@@ -3118,6 +4112,18 @@
           "is_lab": false,
           "lab_group": null
         }
+      ],
+      "13:35-15:00": [
+        {
+          "subject": "CP",
+          "teacher": "Dr. M. Yousaf Khan",
+          "room": "CR 1",
+          "time": "13:35-15:00",
+          "day": "Tuesday",
+          "is_repeater": true,
+          "is_lab": false,
+          "lab_group": null
+        }
       ]
     },
     "Wednesday": {
@@ -3127,6 +4133,18 @@
           "teacher": "Dr. Muhammad Usman",
           "room": "LH 6",
           "time": "11:30-13:15",
+          "day": "Wednesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "15:00-16:30": [
+        {
+          "subject": "Emerging Forms of Literature",
+          "teacher": "Dr. M. Yousaf Khan",
+          "room": "LH 4",
+          "time": "15:00-16:30",
           "day": "Wednesday",
           "is_repeater": false,
           "is_lab": false,
@@ -3158,6 +4176,44 @@
           "is_lab": false,
           "lab_group": null
         }
+      ],
+      "15:00-16:30": [
+        {
+          "subject": "History of USA",
+          "teacher": "Dr. M. Yousaf Khan",
+          "room": "CR 5",
+          "time": "15:00-16:30",
+          "day": "Thursday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ]
+    },
+    "Friday": {
+      "13:35-15:00": [
+        {
+          "subject": "Emerging Forms of Literature",
+          "teacher": "Dr. M. Yousaf Khan",
+          "room": "CR 7",
+          "time": "13:35-15:00",
+          "day": "Friday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "15:00-16:30": [
+        {
+          "subject": "History of USA",
+          "teacher": "Dr. M. Yousaf Khan",
+          "room": "CR 7",
+          "time": "15:00-16:30",
+          "day": "Friday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
       ]
     }
   },
@@ -3169,6 +4225,18 @@
           "teacher": "Dr. Muhammad Usman",
           "room": "LH 6",
           "time": "11:30-13:15",
+          "day": "Wednesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "15:00-16:30": [
+        {
+          "subject": "Emerging Forms of Literature",
+          "teacher": "Dr. M. Yousaf Khan",
+          "room": "LH 4",
+          "time": "15:00-16:30",
           "day": "Wednesday",
           "is_repeater": false,
           "is_lab": false,
@@ -3188,11 +4256,85 @@
           "is_lab": false,
           "lab_group": null
         }
+      ],
+      "15:00-16:30": [
+        {
+          "subject": "History of USA",
+          "teacher": "Dr. M. Yousaf Khan",
+          "room": "CR 5",
+          "time": "15:00-16:30",
+          "day": "Thursday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ]
+    },
+    "Friday": {
+      "13:35-15:00": [
+        {
+          "subject": "Emerging Forms of Literature",
+          "teacher": "Dr. M. Yousaf Khan",
+          "room": "CR 7",
+          "time": "13:35-15:00",
+          "day": "Friday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "15:00-16:30": [
+        {
+          "subject": "History of USA",
+          "teacher": "Dr. M. Yousaf Khan",
+          "room": "CR 7",
+          "time": "15:00-16:30",
+          "day": "Friday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
       ]
     }
   },
   "BS(BDA)-I": {
     "Monday": {
+      "8:30-10:00": [
+        {
+          "subject": "Programming Language for Business Analytics (Lab)",
+          "teacher": "Tayyaba Batool",
+          "room": "EE C.Lab (U)",
+          "time": "8:30-10:00",
+          "day": "Monday",
+          "is_repeater": false,
+          "is_lab": true,
+          "lab_group": null
+        }
+      ],
+      "11:30-13:15": [
+        {
+          "subject": "Programming Language for Business Analytics",
+          "teacher": "Tayyaba Batool",
+          "room": "LH 3",
+          "time": "11:30-13:15",
+          "day": "Monday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "13:35-15:00": [
+        {
+          "subject": "Programming Language for Business Analytics (Lab)",
+          "teacher": "Tayyaba Batool",
+          "room": "EE C.Lab (U)",
+          "time": "13:35-15:00",
+          "day": "Monday",
+          "is_repeater": false,
+          "is_lab": true,
+          "lab_group": null
+        }
+      ],
       "15:00-16:30": [
         {
           "subject": "Introduction to Management",
@@ -3323,9 +4465,9 @@
       ],
       "13:35-15:00": [
         {
-          "subject": "Computing Technolgies for Business (Lab) EE C.Lab (G)",
+          "subject": "Computing Technolgies for Business (Lab)",
           "teacher": "Ms. Huma Safdar (Visiting)",
-          "room": "",
+          "room": "EE C.Lab (G)",
           "time": "13:35-15:00",
           "day": "Friday",
           "is_repeater": false,
@@ -3335,9 +4477,9 @@
       ],
       "15:00-16:30": [
         {
-          "subject": "Computing Technolgies for Business (Lab) EE C.Lab (G)",
+          "subject": "Computing Technolgies for Business (Lab)",
           "teacher": "Ms. Huma Safdar (Visiting)",
-          "room": "",
+          "room": "EE C.Lab (G)",
           "time": "15:00-16:30",
           "day": "Friday",
           "is_repeater": false,
@@ -3427,9 +4569,9 @@
       ],
       "15:00-16:30": [
         {
-          "subject": "Business Data Analysis (Lab) EE C.Lab (G)",
+          "subject": "Business Data Analysis (Lab)",
           "teacher": "Mr. Asad Ur Rehman (Visiting)",
-          "room": "",
+          "room": "EE C.Lab (G)",
           "time": "15:00-16:30",
           "day": "Wednesday",
           "is_repeater": false,
@@ -3465,9 +4607,9 @@
       ],
       "13:35-15:00": [
         {
-          "subject": "Business Data Analysis (Lab) EE C.Lab (U)",
+          "subject": "Business Data Analysis (Lab)",
           "teacher": "Mr. Asad Ur Rehman (Visiting)",
-          "room": "",
+          "room": "EE C.Lab (U)",
           "time": "13:35-15:00",
           "day": "Thursday",
           "is_repeater": false,
@@ -3759,6 +4901,18 @@
       ]
     },
     "Tuesday": {
+      "11:30-13:15": [
+        {
+          "subject": "Object Oriented Programming",
+          "teacher": "Mr. M. Waseem Khan",
+          "room": "LT 9",
+          "time": "11:30-13:15",
+          "day": "Tuesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
       "15:00-16:30": [
         {
           "subject": "Expository Writing",
@@ -3785,6 +4939,18 @@
       ]
     },
     "Wednesday": {
+      "8:30-10:00": [
+        {
+          "subject": "Object Oriented Programming",
+          "teacher": "Mr. M. Waseem Khan",
+          "room": "LT 8",
+          "time": "8:30-10:00",
+          "day": "Wednesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
       "10:00-11:30": [
         {
           "subject": "Discrete Structures",
@@ -3811,6 +4977,18 @@
       ]
     },
     "Thursday": {
+      "10:00-11:30": [
+        {
+          "subject": "Pre Calculus-II",
+          "teacher": "Dr. M. Awais",
+          "room": "LH 5",
+          "time": "10:00-11:30",
+          "day": "Thursday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
       "11:30-13:15": [
         {
           "subject": "Applied Physics",
@@ -3837,6 +5015,18 @@
       ]
     },
     "Friday": {
+      "15:00-16:30": [
+        {
+          "subject": "Pre Calculus-II",
+          "teacher": "Dr. M. Awais",
+          "room": "CR 3",
+          "time": "15:00-16:30",
+          "day": "Friday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
       "11:30-13:15": [
         {
           "subject": "OOP(Lab)",
@@ -3909,6 +5099,18 @@
           "teacher": "Mr. Usman Anwar",
           "room": "LT 9",
           "time": "10:00-11:30",
+          "day": "Tuesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "11:30-13:15": [
+        {
+          "subject": "Data Structures",
+          "teacher": "Dr. M. Sardaraz",
+          "room": "LT 8",
+          "time": "11:30-13:15",
           "day": "Tuesday",
           "is_repeater": false,
           "is_lab": false,
@@ -4053,6 +5255,18 @@
       ]
     },
     "Friday": {
+      "10:00-11:30": [
+        {
+          "subject": "Data Structures",
+          "teacher": "Dr. M. Sardaraz",
+          "room": "LT 8",
+          "time": "10:00-11:30",
+          "day": "Friday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
       "13:35-15:00": [
         {
           "subject": "CN(Lab)",
@@ -4285,6 +5499,18 @@
           "lab_group": null
         }
       ],
+      "10:00-11:30": [
+        {
+          "subject": "Design and Analysis of Algorithms",
+          "teacher": "Dr. M. Sardaraz",
+          "room": "LT 8",
+          "time": "10:00-11:30",
+          "day": "Monday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
       "11:30-13:15": [
         {
           "subject": "Machine Learning Fundamentals",
@@ -4361,9 +5587,9 @@
       ],
       "15:00-16:30": [
         {
-          "subject": "Computer Organization and Assembly Language (Lab) (Visiting) EE C.Lab (U)",
+          "subject": "Computer Organization and Assembly Language (Lab) (Visiting)",
           "teacher": "Dr. Muhammad Ramzan",
-          "room": "",
+          "room": "EE C.Lab (U)",
           "time": "15:00-16:30",
           "day": "Tuesday",
           "is_repeater": false,
@@ -4437,6 +5663,18 @@
       ]
     },
     "Friday": {
+      "13:35-15:00": [
+        {
+          "subject": "Design and Analysis of Algorithms",
+          "teacher": "Dr. M. Sardaraz",
+          "room": "LT 5",
+          "time": "13:35-15:00",
+          "day": "Friday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
       "15:00-16:30": [
         {
           "subject": "Mobile Application Development (Lab)",
@@ -5232,6 +6470,18 @@
           "is_lab": false,
           "lab_group": null
         }
+      ],
+      "15:00-16:30": [
+        {
+          "subject": "Object Oriented Programming",
+          "teacher": "Mr. M. Waseem Khan",
+          "room": "LT 9",
+          "time": "15:00-16:30",
+          "day": "Tuesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
       ]
     },
     "Wednesday": {
@@ -5273,6 +6523,18 @@
       ]
     },
     "Thursday": {
+      "10:00-11:30": [
+        {
+          "subject": "Pre Calculus-II",
+          "teacher": "Dr. M. Awais",
+          "room": "LH 5",
+          "time": "10:00-11:30",
+          "day": "Thursday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
       "11:30-13:15": [
         {
           "subject": "Object Oriented Programming (Lab)",
@@ -5284,6 +6546,18 @@
           "is_lab": true,
           "lab_group": "Group 1"
         }
+      ],
+      "15:00-16:30": [
+        {
+          "subject": "Object Oriented Programming",
+          "teacher": "Mr. M. Waseem Khan",
+          "room": "LT 9",
+          "time": "15:00-16:30",
+          "day": "Thursday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
       ]
     },
     "Friday": {
@@ -5293,6 +6567,18 @@
           "teacher": "Ms. Rabia Sikander (Visiting)",
           "room": "LT 8",
           "time": "13:35-15:00",
+          "day": "Friday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "15:00-16:30": [
+        {
+          "subject": "Pre Calculus-II",
+          "teacher": "Dr. M. Awais",
+          "room": "CR 3",
+          "time": "15:00-16:30",
           "day": "Friday",
           "is_repeater": false,
           "is_lab": false,
@@ -5365,6 +6651,18 @@
           "lab_group": null
         }
       ],
+      "13:35-15:00": [
+        {
+          "subject": "Database Systems",
+          "teacher": "Mr. M. Waseem Khan",
+          "room": "LT 4",
+          "time": "13:35-15:00",
+          "day": "Tuesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
       "15:00-16:30": [
         {
           "subject": "Fundamentals of Digital Logic Design",
@@ -5402,6 +6700,30 @@
           "is_lab": true,
           "lab_group": "Group 2"
         }
+      ],
+      "13:35-15:00": [
+        {
+          "subject": "DBS(Lab)",
+          "teacher": "Mr. M. Waseem Khan",
+          "room": "CS C.Lab 2",
+          "time": "13:35-15:00",
+          "day": "Wednesday",
+          "is_repeater": false,
+          "is_lab": true,
+          "lab_group": "Group 2"
+        }
+      ],
+      "15:00-16:30": [
+        {
+          "subject": "DBS(Lab)",
+          "teacher": "Mr. M. Waseem Khan",
+          "room": "CS C.Lab 2",
+          "time": "15:00-16:30",
+          "day": "Wednesday",
+          "is_repeater": false,
+          "is_lab": true,
+          "lab_group": "Group 2"
+        }
       ]
     },
     "Thursday": {
@@ -5416,9 +6738,45 @@
           "is_lab": false,
           "lab_group": null
         }
+      ],
+      "10:00-11:30": [
+        {
+          "subject": "DBS(Lab)",
+          "teacher": "Mr. M. Waseem Khan",
+          "room": "CS C.Lab 2",
+          "time": "10:00-11:30",
+          "day": "Thursday",
+          "is_repeater": false,
+          "is_lab": true,
+          "lab_group": "Group 1"
+        }
+      ],
+      "11:30-13:15": [
+        {
+          "subject": "DBS(Lab)",
+          "teacher": "Mr. M. Waseem Khan",
+          "room": "CS C. Lab 6",
+          "time": "11:30-13:15",
+          "day": "Thursday",
+          "is_repeater": false,
+          "is_lab": true,
+          "lab_group": "Group 1"
+        }
       ]
     },
     "Friday": {
+      "10:00-11:30": [
+        {
+          "subject": "Database Systems",
+          "teacher": "Mr. M. Waseem Khan",
+          "room": "LT 5",
+          "time": "10:00-11:30",
+          "day": "Friday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
       "11:30-13:15": [
         {
           "subject": "Software Engineering",
@@ -5461,9 +6819,9 @@
       ],
       "15:00-16:30": [
         {
-          "subject": "Information Security (Lab) EE C.Lab (U)",
+          "subject": "Information Security (Lab)",
           "teacher": "Ms. Ambreen Gul",
-          "room": "",
+          "room": "EE C.Lab (U)",
           "time": "15:00-16:30",
           "day": "Monday",
           "is_repeater": false,
@@ -5833,9 +7191,9 @@
       ],
       "15:00-16:30": [
         {
-          "subject": "Computer Organization and Assembly Language (Lab) (Visiting) EE C.Lab (U)",
+          "subject": "Computer Organization and Assembly Language (Lab) (Visiting)",
           "teacher": "Dr. Muhammad Ramzan",
-          "room": "",
+          "room": "EE C.Lab (U)",
           "time": "15:00-16:30",
           "day": "Thursday",
           "is_repeater": false,
@@ -5913,8 +7271,8 @@
     "Tuesday": {
       "8:30-10:00": [
         {
-          "subject": "Linear Algebra",
-          "teacher": "Dr. Shafiq ur Rehman",
+          "subject": "Linear Algebra ur Rehman",
+          "teacher": "Dr. Shafiq",
           "room": "LT 4",
           "time": "8:30-10:00",
           "day": "Tuesday",
@@ -5989,8 +7347,8 @@
     "Thursday": {
       "8:30-10:00": [
         {
-          "subject": "Linear Algebra",
-          "teacher": "Dr. Shafiq ur Rehman",
+          "subject": "Linear Algebra ur Rehman",
+          "teacher": "Dr. Shafiq",
           "room": "LT 6",
           "time": "8:30-10:00",
           "day": "Thursday",
@@ -6223,8 +7581,8 @@
       ],
       "13:35-15:00": [
         {
-          "subject": "Stochastic Processes",
-          "teacher": "Dr. Atiq ur Rehman",
+          "subject": "Stochastic Processes ur Rehman",
+          "teacher": "Dr. Atiq",
           "room": "LT 9",
           "time": "13:35-15:00",
           "day": "Tuesday",
@@ -6275,8 +7633,8 @@
       ],
       "15:00-16:30": [
         {
-          "subject": "Stochastic Processes",
-          "teacher": "Dr. Atiq ur Rehman",
+          "subject": "Stochastic Processes ur Rehman",
+          "teacher": "Dr. Atiq",
           "room": "LT 2",
           "time": "15:00-16:30",
           "day": "Thursday",
@@ -6324,6 +7682,18 @@
           "is_lab": true,
           "lab_group": null
         }
+      ],
+      "13:35-15:00": [
+        {
+          "subject": "Pre Engg Object Oriented Programming (Lab)",
+          "teacher": "Dr. M. Sharif",
+          "room": "CS C.Lab 4",
+          "time": "13:35-15:00",
+          "day": "Monday",
+          "is_repeater": false,
+          "is_lab": true,
+          "lab_group": null
+        }
       ]
     },
     "Tuesday": {
@@ -6365,9 +7735,21 @@
       ]
     },
     "Wednesday": {
+      "10:00-11:30": [
+        {
+          "subject": "Pre Medical Object Oriented Programming (Lab)",
+          "teacher": "Dr. M. Sharif",
+          "room": "CS C. Lab 6",
+          "time": "10:00-11:30",
+          "day": "Wednesday",
+          "is_repeater": false,
+          "is_lab": true,
+          "lab_group": null
+        }
+      ],
       "13:35-15:00": [
         {
-          "subject": "Fundamentals of Digital Logic Design (lab)",
+          "subject": "Fundamentals of Digital Logic Design (lab) EE DLD Lab",
           "teacher": "Mr. Abbas Ali Shah",
           "room": "",
           "time": "13:35-15:00",
@@ -6391,24 +7773,34 @@
           "lab_group": null
         }
       ],
-      "11:30-13:15": [
+      "10:00-11:30": [
         {
-          "subject": "Fundamentals of Digital Logic Design",
-          "teacher": "Ms. Farwida",
+          "subject": "PC Pre Medical",
+          "teacher": "Dr. M. Awais",
           "room": "LH 5",
-          "time": "11:30-13:15",
+          "time": "10:00-11:30",
+          "day": "Thursday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        },
+        {
+          "subject": "CaAG Pre Engg",
+          "teacher": "Dr. Muhammad Ozair",
+          "room": "CR 4",
+          "time": "10:00-11:30",
           "day": "Thursday",
           "is_repeater": false,
           "is_lab": false,
           "lab_group": null
         }
       ],
-      "10:00-11:30": [
+      "11:30-13:15": [
         {
-          "subject": "CaAG",
-          "teacher": "Dr. Muhammad Ozair",
-          "room": "CR 4",
-          "time": "10:00-11:30",
+          "subject": "Fundamentals of Digital Logic Design",
+          "teacher": "Ms. Farwida",
+          "room": "LH 5",
+          "time": "11:30-13:15",
           "day": "Thursday",
           "is_repeater": false,
           "is_lab": false,
@@ -6441,9 +7833,21 @@
           "lab_group": null
         }
       ],
+      "15:00-16:30": [
+        {
+          "subject": "PC Pre Medical",
+          "teacher": "Dr. M. Awais",
+          "room": "CR 3",
+          "time": "15:00-16:30",
+          "day": "Friday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
       "13:35-15:00": [
         {
-          "subject": "CaAG",
+          "subject": "CaAG Pre Engg",
           "teacher": "Dr. Muhammad Ozair",
           "room": "LT 9",
           "time": "13:35-15:00",
@@ -7021,6 +8425,18 @@
           "lab_group": null
         }
       ],
+      "13:35-15:00": [
+        {
+          "subject": "Programming Fundamentals",
+          "teacher": "Raheel Zaman",
+          "room": "LH 5",
+          "time": "13:35-15:00",
+          "day": "Tuesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
       "15:00-16:30": [
         {
           "subject": "Multivaraible Calculas",
@@ -7035,6 +8451,18 @@
       ]
     },
     "Wednesday": {
+      "8:30-10:00": [
+        {
+          "subject": "Programming Fundamentals",
+          "teacher": "Raheel Zaman",
+          "room": "LH 6",
+          "time": "8:30-10:00",
+          "day": "Wednesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
       "11:30-13:15": [
         {
           "subject": "Islamic Studies",
@@ -7050,7 +8478,7 @@
       "13:35-15:00": [
         {
           "subject": "Electric Circuit Analysis II",
-          "teacher": "Prof. Dr",
+          "teacher": "Prof. Dr. Laiq Khan",
           "room": "LH 3",
           "time": "13:35-15:00",
           "day": "Wednesday",
@@ -7085,10 +8513,22 @@
           "lab_group": null
         }
       ],
+      "10:00-11:30": [
+        {
+          "subject": "Programming Fundamentals (Lab)",
+          "teacher": "Rabia Khatoon",
+          "room": "EE C.Lab (U)",
+          "time": "10:00-11:30",
+          "day": "Thursday",
+          "is_repeater": false,
+          "is_lab": true,
+          "lab_group": null
+        }
+      ],
       "13:35-15:00": [
         {
           "subject": "Electric Circuit Analysis II",
-          "teacher": "Prof. Dr",
+          "teacher": "Prof. Dr. Laiq Khan",
           "room": "LH 3",
           "time": "13:35-15:00",
           "day": "Thursday",
@@ -7162,6 +8602,18 @@
           "is_lab": false,
           "lab_group": null
         }
+      ],
+      "15:00-16:30": [
+        {
+          "subject": "Data Structures",
+          "teacher": "Saad Rustam",
+          "room": "CR 6",
+          "time": "15:00-16:30",
+          "day": "Monday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
       ]
     },
     "Tuesday": {
@@ -7200,6 +8652,18 @@
           "is_lab": false,
           "lab_group": null
         }
+      ],
+      "13:35-15:00": [
+        {
+          "subject": "Data Structures",
+          "teacher": "Saad Rustam",
+          "room": "CR 6",
+          "time": "13:35-15:00",
+          "day": "Tuesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
       ]
     },
     "Wednesday": {
@@ -7229,6 +8693,18 @@
       ]
     },
     "Thursday": {
+      "8:30-10:00": [
+        {
+          "subject": "Data Structures (Lab)",
+          "teacher": "Saad Rustam",
+          "room": "EE C.Lab (G)",
+          "time": "8:30-10:00",
+          "day": "Thursday",
+          "is_repeater": false,
+          "is_lab": true,
+          "lab_group": null
+        }
+      ],
       "11:30-13:15": [
         {
           "subject": "Electric Machines (Lab)",
@@ -7268,9 +8744,33 @@
           "is_lab": false,
           "lab_group": null
         }
+      ],
+      "10:00-11:30": [
+        {
+          "subject": "Data Structures",
+          "teacher": "Rabia Khatoon",
+          "room": "LH 5",
+          "time": "10:00-11:30",
+          "day": "Monday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
       ]
     },
     "Tuesday": {
+      "8:30-10:00": [
+        {
+          "subject": "Data Structures",
+          "teacher": "Rabia Khatoon",
+          "room": "CR 1",
+          "time": "8:30-10:00",
+          "day": "Tuesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
       "11:30-13:15": [
         {
           "subject": "Numerical Computation",
@@ -7339,7 +8839,7 @@
         {
           "subject": "Numerical Computation (Lab)",
           "teacher": "Dr. Babar Sattar",
-          "room": "",
+          "room": "EE C.Lab (G)",
           "time": "11:30-13:15",
           "day": "Thursday",
           "is_repeater": false,
@@ -7361,6 +8861,18 @@
       ]
     },
     "Friday": {
+      "10:00-11:30": [
+        {
+          "subject": "Data Structures (Lab)",
+          "teacher": "Rabia Khatoon",
+          "room": "EE C.Lab (G)",
+          "time": "10:00-11:30",
+          "day": "Friday",
+          "is_repeater": false,
+          "is_lab": true,
+          "lab_group": null
+        }
+      ],
       "13:35-15:00": [
         {
           "subject": "Digital Signal Processing",
@@ -7583,6 +9095,18 @@
           "lab_group": null
         }
       ],
+      "10:00-11:30": [
+        {
+          "subject": "Programming Fundamentals (Lab)",
+          "teacher": "Rabia Khatoon",
+          "room": "EE C.Lab (U)",
+          "time": "10:00-11:30",
+          "day": "Thursday",
+          "is_repeater": false,
+          "is_lab": true,
+          "lab_group": null
+        }
+      ],
       "15:00-16:30": [
         {
           "subject": "LCA",
@@ -7667,7 +9191,7 @@
         {
           "subject": "Database Systems (Lab)",
           "teacher": "Ms. Ayesha Nasir",
-          "room": "",
+          "room": "EE C.Lab (U)",
           "time": "8:30-10:00",
           "day": "Tuesday",
           "is_repeater": false,
@@ -7688,6 +9212,18 @@
           "is_lab": false,
           "lab_group": null
         }
+      ],
+      "11:30-13:15": [
+        {
+          "subject": "Data Structures (Lab)",
+          "teacher": "Raheel Zaman",
+          "room": "EE C.Lab (U)",
+          "time": "11:30-13:15",
+          "day": "Wednesday",
+          "is_repeater": false,
+          "is_lab": true,
+          "lab_group": null
+        }
       ]
     },
     "Thursday": {
@@ -7700,6 +9236,18 @@
           "day": "Thursday",
           "is_repeater": false,
           "is_lab": true,
+          "lab_group": null
+        }
+      ],
+      "13:35-15:00": [
+        {
+          "subject": "Data Structures",
+          "teacher": "Raheel Zaman",
+          "room": "CR 6",
+          "time": "13:35-15:00",
+          "day": "Thursday",
+          "is_repeater": false,
+          "is_lab": false,
           "lab_group": null
         }
       ],
@@ -7735,6 +9283,18 @@
           "teacher": "Dr. Mubashir",
           "room": "CR 6",
           "time": "13:35-15:00",
+          "day": "Friday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "15:00-16:30": [
+        {
+          "subject": "Data Structures",
+          "teacher": "Raheel Zaman",
+          "room": "LH 6",
+          "time": "15:00-16:30",
           "day": "Friday",
           "is_repeater": false,
           "is_lab": false,
@@ -7818,6 +9378,18 @@
           "day": "Wednesday",
           "is_repeater": false,
           "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "13:35-15:00": [
+        {
+          "subject": "Data Communication and Computer Networks (Lab)",
+          "teacher": "Saad Rustam",
+          "room": "RT Lab",
+          "time": "13:35-15:00",
+          "day": "Wednesday",
+          "is_repeater": false,
+          "is_lab": true,
           "lab_group": null
         }
       ]
@@ -8071,9 +9643,9 @@
       ],
       "15:00-16:30": [
         {
-          "subject": "Programming Fundamentals (Lab) EE C.Lab (G)",
+          "subject": "Programming Fundamentals (Lab)",
           "teacher": "Ms. Sadia Ijaz",
-          "room": "",
+          "room": "EE C.Lab (G)",
           "time": "15:00-16:30",
           "day": "Tuesday",
           "is_repeater": false,
@@ -8097,9 +9669,9 @@
       ],
       "10:00-11:30": [
         {
-          "subject": "Programming Fundamentals (Lab) EE C.Lab (G)",
+          "subject": "Programming Fundamentals (Lab)",
           "teacher": "Ms. Sadia Ijaz",
-          "room": "",
+          "room": "EE C.Lab (G)",
           "time": "10:00-11:30",
           "day": "Wednesday",
           "is_repeater": false,
@@ -8189,10 +9761,22 @@
     "Tuesday": {
       "10:00-11:30": [
         {
-          "subject": "Set Topology",
-          "teacher": "Dr. Atiq ur Rehman",
+          "subject": "Set Topology ur Rehman",
+          "teacher": "Dr. Atiq",
           "room": "CR 6",
           "time": "10:00-11:30",
+          "day": "Tuesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
+      "13:35-15:00": [
+        {
+          "subject": "Discrete Mathematics",
+          "teacher": "Dr. M. Awais",
+          "room": "LH 6",
+          "time": "13:35-15:00",
           "day": "Tuesday",
           "is_repeater": false,
           "is_lab": false,
@@ -8215,8 +9799,8 @@
     "Wednesday": {
       "10:00-11:30": [
         {
-          "subject": "Abstract Algebra",
-          "teacher": "Dr. Shafiq ur Rehman",
+          "subject": "Abstract Algebra ur Rehman",
+          "teacher": "Dr. Shafiq",
           "room": "CR 1",
           "time": "10:00-11:30",
           "day": "Wednesday",
@@ -8225,10 +9809,22 @@
           "lab_group": null
         }
       ],
+      "13:35-15:00": [
+        {
+          "subject": "Discrete Mathematics",
+          "teacher": "Dr. M. Awais",
+          "room": "CR 7",
+          "time": "13:35-15:00",
+          "day": "Wednesday",
+          "is_repeater": false,
+          "is_lab": false,
+          "lab_group": null
+        }
+      ],
       "15:00-16:30": [
         {
-          "subject": "Set Topology",
-          "teacher": "Dr. Atiq ur Rehman",
+          "subject": "Set Topology ur Rehman",
+          "teacher": "Dr. Atiq",
           "room": "LH 3",
           "time": "15:00-16:30",
           "day": "Wednesday",
@@ -8253,8 +9849,8 @@
       ],
       "13:35-15:00": [
         {
-          "subject": "Abstract Algebra",
-          "teacher": "Dr. Shafiq ur Rehman",
+          "subject": "Abstract Algebra ur Rehman",
+          "teacher": "Dr. Shafiq",
           "room": "CR 1",
           "time": "13:35-15:00",
           "day": "Thursday",
@@ -8383,8 +9979,8 @@
     "Wednesday": {
       "8:30-10:00": [
         {
-          "subject": "Functional Analysis",
-          "teacher": "Dr. Shafiq ur Rehman",
+          "subject": "Functional Analysis ur Rehman",
+          "teacher": "Dr. Shafiq",
           "room": "CR 5",
           "time": "8:30-10:00",
           "day": "Wednesday",
@@ -8421,8 +10017,8 @@
       ],
       "11:30-13:15": [
         {
-          "subject": "Functional Analysis",
-          "teacher": "Dr. Shafiq ur Rehman",
+          "subject": "Functional Analysis ur Rehman",
+          "teacher": "Dr. Shafiq",
           "room": "CR 1",
           "time": "11:30-13:15",
           "day": "Thursday",
