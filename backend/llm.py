@@ -16,7 +16,6 @@ from functools import lru_cache
 
 from config import settings
 
-GROQ_BASE_URL = "https://api.groq.com/openai/v1"
 GROQ_FALLBACK_MODEL = "llama-3.1-8b-instant"
 
 
@@ -38,7 +37,7 @@ def _groq_chat(model: str, temperature: float, max_tokens: int):
     return ChatOpenAI(
         model=model,
         api_key=settings.groq_api_key,
-        base_url=GROQ_BASE_URL,
+        base_url=settings.groq_base_url,
         temperature=temperature,
         max_tokens=max_tokens,
         timeout=30,
@@ -107,7 +106,7 @@ def llm_info() -> dict:
             "provider": "groq",
             "model": settings.groq_model,
             "fallback": GROQ_FALLBACK_MODEL,
-            "base_url": GROQ_BASE_URL,
+            "base_url": settings.groq_base_url,
             "key_configured": bool(settings.groq_api_key),
         }
     if settings.llm_provider == "openai":

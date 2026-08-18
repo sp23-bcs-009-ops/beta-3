@@ -42,6 +42,8 @@ class Settings:
     # Groq — free cloud AI, OpenAI-compatible API (see llm.py)
     groq_api_key: str = _env("GROQ_API_KEY")
     groq_model: str = _env("GROQ_MODEL", "llama-3.3-70b-versatile")
+    # Override to test against a local mock or a corporate proxy.
+    groq_base_url: str = _env("GROQ_BASE_URL", "https://api.groq.com/openai/v1")
 
     openai_model: str = _env("OPENAI_MODEL", "gpt-4o-mini")
     openai_api_key: str = _env("OPENAI_API_KEY")
@@ -72,6 +74,10 @@ class Settings:
 
     # ── Memory ───────────────────────────────────────────────────
     memory_window: int = int(_env("MEMORY_WINDOW", "50"))  # chat messages kept per session
+
+    # ── Performance ──────────────────────────────────────────────
+    # Identical questions reuse a cached model answer (0 disables the cache).
+    llm_cache_size: int = int(_env("LLM_CACHE_SIZE", "256"))
 
 
 settings = Settings()

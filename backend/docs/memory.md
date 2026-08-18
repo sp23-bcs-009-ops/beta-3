@@ -26,11 +26,30 @@ COMSATS answers (quoted from ChromaDB with source links).
 
 ## Currently being worked on
 
-Nothing in progress. Last change landed: `e30b83f`.
+Nothing in progress. Phase 7.1 and 7.2 are now covered by
+`scripts/evaluate_chat.py`, which writes `docs/eval_report.md`.
 
-**Next up (from `phases.md`):** Phase 7 — evaluation evidence for the FYP report
-(7.1 per-intent accuracy table → 7.2 latency p50/p95 → 7.3 manual audit of ~50
-answers against the printed timetable).
+**Next up (from `phases.md`):** 7.3 — manual audit of ~50 answers against the
+printed timetable, then Phase 8 (production readiness).
+
+### Running the evaluation
+
+```bash
+cd backend
+python scripts/evaluate_chat.py                 # uses your configured provider
+python scripts/evaluate_chat.py --limit 100     # quick smoke run
+
+# no key at all (offline behaviour)
+LLM_PROVIDER=groq GROQ_API_KEY= python scripts/evaluate_chat.py
+
+# against the bundled mock model, incl. failure injection
+python scripts/mock_llm_server.py --port 8770 --rate-limit 0.3 --fail-rate 0.2 &
+GROQ_API_KEY=test GROQ_BASE_URL=http://127.0.0.1:8770/v1 python scripts/evaluate_chat.py
+```
+
+Exit code is 0 only when there are no exceptions, no empty answers, misroutes
+< 2%, no broken refusals, no prompt leakage and no invented teachers/rooms — so
+it can gate CI.
 
 ---
 

@@ -19,6 +19,7 @@ Per-session memory does two jobs:
 """
 from __future__ import annotations
 
+from collections import OrderedDict
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
@@ -138,11 +139,66 @@ class LLMUnavailable(RuntimeError):
         self.friendly_message = friendly_message
 
 
-def _invoke_chain(system_prompt: str, user_input: str, memory: SessionMemory) -> str:
-    """Run an LLM chain, raising LLMUnavailable when the model can't answer."""
+# ── LLM answer cache ────────────────────────────────────────────────────────
+# Students ask the same handful of things all day ("what can you do", the same
+# COMSATS questions), and a demo repeats questions constantly. Caching identical
+# (prompt, question) pairs removes the network round-trip entirely: it cuts
+# latency to ~0 ms on a repeat and protects the Groq free-tier quota.
+# Only stateless calls are cached — anything with conversation history is not,
+# because the same words can mean different things later in a chat.
+_LLM_CACHE: "OrderedDict[tuple, str]" = OrderedDict()
+LLM_CACHE_STATS = {"hits": 0, "misses": 0}
+
+
+def _cache_get(key):
+    if settings.llm_cache_size <= 0:
+        return None
+    hit = _LLM_CACHE.get(key)
+    if hit is not None:
+        _LLM_CACHE.move_to_end(key)
+        LLM_CACHE_STATS["hits"] += 1
+    return hit
+
+
+def _cache_put(key, value: str) -> None:
+    if settings.llm_cache_size <= 0 or not value:
+        return
+    _LLM_CACHE[key] = value
+    _LLM_CACHE.move_to_end(key)
+    while len(_LLM_CACHE) > settings.llm_cache_size:
+        _LLM_CACHE.popitem(last=False)
+
+
+def clear_llm_cache() -> None:
+    _LLM_CACHE.clear()
+    LLM_CACHE_STATS.update({"hits": 0, "misses": 0})
+
+
+def _invoke_chain(system_prompt: str, user_input: str, memory: SessionMemory,
+                  cacheable: bool = False) -> str:
+    """
+    Run an LLM chain, raising LLMUnavailable when the model can't answer.
+
+    `cacheable=True` lets a caller opt in even mid-conversation. COMSATS answers
+    qualify: the prompt already carries the retrieved context and the question,
+    and chat history does not change what the official website says. Without
+    this the cache almost never fired, because every real session has history.
+    """
+    cache_key = None
+    if cacheable or not memory.messages:
+        cache_key = (settings.llm_provider, settings.groq_model,
+                     system_prompt[:64], user_input)
+        cached = _cache_get(cache_key)
+        if cached is not None:
+            return cached
+
     try:
         chain = _build_chain(system_prompt)
-        return chain.invoke({"input": user_input, "history": memory.messages})
+        answer = chain.invoke({"input": user_input, "history": memory.messages})
+        if cache_key:
+            LLM_CACHE_STATS["misses"] += 1
+            _cache_put(cache_key, answer)
+        return answer
     except MissingAPIKeyError as e:
         print(f"[LLM] {e}")
         raise LLMUnavailable(_no_model_message()) from e
@@ -365,7 +421,7 @@ def handle_comsats(rq: RoutedQuestion, memory: SessionMemory) -> Any:
     context = rag_store.build_context(hits)
     prompt = f"Question: {rq.question}\n\nOfficial COMSATS website context:\n{context}\n"
     try:
-        return _invoke_chain(COMSATS_PROMPT, prompt, memory)
+        return _invoke_chain(COMSATS_PROMPT, prompt, memory, cacheable=True)
     except LLMUnavailable:
         # No model? Still answer: quote the retrieved COMSATS pages verbatim.
         # (This fallback existed but was unreachable, because _run_chain

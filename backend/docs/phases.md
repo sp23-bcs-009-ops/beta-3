@@ -110,11 +110,11 @@ Legend: ✅ done · 🟡 partial · ⬜ not started
 
 | # | Task | Status |
 |---|---|---|
-| 7.1 | Accuracy table per intent (precision/recall on a labelled set) | ⬜ |
-| 7.2 | Latency benchmark: p50/p95 for each endpoint | ⬜ |
+| 7.1 | Accuracy table per intent (precision/recall on a labelled set) | ✅ `scripts/evaluate_chat.py` → `docs/eval_report.md` |
+| 7.2 | Latency benchmark: p50/p95, split offline vs model-backed | ✅ same report |
 | 7.3 | Compare answers against the printed timetable (manual audit, ~50 samples) | ⬜ |
 | 7.4 | Load test (e.g. 50 concurrent students) | ⬜ |
-| 7.5 | Export test output as a report artifact | 🟡 pytest output exists, not exported |
+| 7.5 | Export test output as a report artifact | ✅ markdown + JSON export |
 
 🔶 *Match these to the evaluation criteria in the FYP documentation.*
 
